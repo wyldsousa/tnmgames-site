@@ -166,6 +166,9 @@ h4.sub-h{font-family:"Fredoka",sans-serif;font-size:19px;color:var(--dark);margi
 .rar-tag{font-size:11px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:2px 9px;color:#fff;vertical-align:2px;margin-left:6px}
 .fine{margin-top:16px;color:var(--muted);font-size:13.5px;font-weight:700;line-height:1.6}
 .profile-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.photo-edit{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.photo-edit .fine{margin:0;flex:1 1 220px}
+.btn[disabled]{opacity:.55;pointer-events:none}
 
 /* ===== evento / como funciona ===== */
 .event{display:grid;grid-template-columns:1.05fr .95fr;gap:0;overflow:hidden;padding:0}
@@ -554,6 +557,7 @@ footer a{font-weight:900}
         <li>Conta Google (nome, foto e e-mail) para login;</li>
         <li>Progresso da fazenda (animais, nível, XP e ferraduras);</li>
         <li>Cidade, estado e país apenas para os filtros de ranking dentro do aplicativo — nunca exibidos a outros jogadores.</li>
+        <li>A foto de perfil que você escolher (no aplicativo ou no portal) é pública: aparece no ranking e no seu perfil público.</li>
       </ul>
       <p>Os dados ficam no Firebase (Google) e são usados só para o jogo funcionar. Você pode apagar sua conta nas configurações do aplicativo.</p>
       <h3>Anúncios</h3>
@@ -899,7 +903,7 @@ $("rankSearch").addEventListener("input",renderRanking);
 function sanitizeRank(d,uid){
   /* Só os campos públicos entram na memória da página: cidade, estado,
      e-mail e qualquer outro campo do documento são descartados aqui. */
-  return {_uid:uid,name:d.name||"Fazendeiro",picture:d.picture||"",
+  return {_uid:uid,name:d.name||"Fazendeiro",picture:(typeof d.picture==="string"&&d.picture.length<=40000)?d.picture:"",
     level:Math.max(1,Math.floor(+d.level||1)),animals:Math.max(0,Math.floor(+d.animals||0)),country:d.country||"Brasil",
     xp:Math.max(0,Math.floor(+d.xp||0)),monthEarnings:+d.monthEarnings||0,lifetimeEarnings:+d.lifetimeEarnings||0,
     animalsBySpecies:(d.animalsBySpecies&&typeof d.animalsBySpecies==="object")?d.animalsBySpecies:{}};
@@ -955,7 +959,7 @@ function loadRanking(){
     })
     .then(function(){$("rankRefresh").disabled=false});
 }
-var publicPublished=false;
+var publicPublished=false,lastRank=null,hasSave=false,photoBusy=false;
 function publishOwnPublic(user,rank){
   /* Publica o próprio perfil público (só campos de exibição) para o
      ranking do site não depender do documento completo do jogo. */
@@ -963,10 +967,11 @@ function publishOwnPublic(user,rank){
   publicPublished=true;
   ownRankDoc=sanitizeRank(rank,user.uid);
   var pub=sanitizeRank(rank,user.uid);delete pub._uid;
+  if(pub.picture&&pub.picture.length>40000)pub.picture="";
   pub.updatedAt=firebase.firestore.FieldValue.serverTimestamp();
   return db.collection("ranking_publico").doc(user.uid).set(pub,{merge:true})
     .catch(function(){
-      var mini={name:pub.name,picture:"",level:pub.level,animals:pub.animals,
+      var mini={name:pub.name,picture:pub.picture,level:pub.level,animals:pub.animals,
         country:pub.country,xp:pub.xp,monthEarnings:0,lifetimeEarnings:0,
         animalsBySpecies:{},updatedAt:pub.updatedAt};
       return db.collection("ranking_publico").doc(user.uid).set(mini,{merge:true});
@@ -987,7 +992,7 @@ function backfillPublicRanking(user){
         var d=doc.data()||{};
         if(d.banned)return;
         var pub=sanitizeRank(d,doc.id);delete pub._uid;
-        if(pub.picture&&pub.picture.length>1000)pub.picture="";
+        if(pub.picture&&pub.picture.length>40000)pub.picture="";
         pub.updatedAt=firebase.firestore.FieldValue.serverTimestamp();
         batch.set(db.collection("ranking_publico").doc(doc.id),pub,{merge:true});n++;
       });
@@ -1069,6 +1074,134 @@ function profileLoggedOut(){
     '<button class="btn btn-gold btn-sm" data-login-dyn>Entrar com Google</button>';
   st.querySelector("[data-login-dyn]").onclick=doLogin;
 }
+
+/* ===== foto de perfil pelo portal =====
+   A foto escolhida e recortada quadrada e comprimida no navegador
+   (JPEG pequeno, sem Storage pago) e gravada nos mesmos lugares que
+   o jogo le: save (jogadores/{uid}.data.account.picture), ranking do
+   jogo (ranking/{uid}.picture) e ranking publico do site
+   (ranking_publico/{uid}.picture). Limite de 40 mil caracteres para
+   caber na regra do Firestore e nao pesar a leitura do top 50. */
+var PHOTO_MAX=40000;
+function photoEditHTML(picture){
+  var custom=typeof picture==="string"&&picture.indexOf("data:image")===0;
+  return '<div class="photo-edit">'+
+    '<button class="btn btn-gold btn-sm" id="photoChoose" type="button">Trocar foto de perfil</button>'+
+    (custom?'<button class="btn btn-green btn-sm" id="photoRemove" type="button">Remover foto</button>':"")+
+    '<input type="file" id="photoInput" accept="image/*" class="hidden">'+
+    '<p class="fine">A foto aparece no seu perfil e no ranking, aqui e no aplicativo.</p></div>';
+}
+function bindPhotoEdit(user){
+  var inp=$("photoInput"),btn=$("photoChoose"),rem=$("photoRemove");
+  if(!inp||!btn)return;
+  btn.onclick=function(){inp.click()};
+  inp.onchange=function(){
+    var f=inp.files&&inp.files[0];inp.value="";
+    if(f)handlePhotoFile(user,f);
+  };
+  if(rem)rem.onclick=function(){
+    if(photoBusy)return;
+    saveProfilePhoto(user,"").then(function(){
+      toast("Foto removida. Voltou a foto da conta Google.");
+    }).catch(function(){toast("Não foi possível remover a foto agora. Tente de novo.")});
+  };
+}
+function handlePhotoFile(user,file){
+  if(photoBusy)return;
+  if(!file.type||file.type.indexOf("image/")!==0){
+    toast("Escolha um arquivo de imagem (foto JPG, PNG ou similar).");return;
+  }
+  if(file.size>12*1024*1024){
+    toast("Essa foto é muito grande. Escolha uma com até 12 MB.");return;
+  }
+  photoBusy=true;
+  var btn=$("photoChoose");if(btn){btn.disabled=true;btn.textContent="Enviando foto…"}
+  decodePhoto(file).then(function(src){
+    var dataUrl=compressPhoto(src);
+    if(src.close)try{src.close()}catch(e){}
+    if(!dataUrl)throw new Error("compress");
+    return saveProfilePhoto(user,dataUrl);
+  }).then(function(){
+    toast("Foto de perfil atualizada!");
+  }).catch(function(){
+    toast("Não foi possível usar essa foto. Tente outra imagem (JPG ou PNG).");
+  }).then(function(){
+    photoBusy=false;
+    var b=$("photoChoose");if(b){b.disabled=false;b.textContent="Trocar foto de perfil"}
+  });
+}
+function decodePhoto(file){
+  if(window.createImageBitmap){
+    var timed=new Promise(function(resolve,reject){
+      var done=false;
+      var timer=setTimeout(function(){
+        if(!done){done=true;decodePhotoImg(file).then(resolve,reject)}
+      },10000);
+      createImageBitmap(file,{imageOrientation:"from-image"})
+        .catch(function(){return createImageBitmap(file)})
+        .then(function(r){if(!done){done=true;clearTimeout(timer);resolve(r)}},
+              function(e){if(!done){done=true;clearTimeout(timer);
+                decodePhotoImg(file).then(resolve,reject)}});
+    });
+    return timed;
+  }
+  return decodePhotoImg(file);
+}
+function decodePhotoImg(file){
+  return new Promise(function(resolve,reject){
+    var url=URL.createObjectURL(file),img=new Image();
+    img.onload=function(){URL.revokeObjectURL(url);resolve(img)};
+    img.onerror=function(){URL.revokeObjectURL(url);reject(new Error("decode"))};
+    img.src=url;
+  });
+}
+function compressPhoto(src){
+  var w=src.width||src.naturalWidth,h=src.height||src.naturalHeight;
+  if(!w||!h)return null;
+  var m=Math.min(w,h),sx=(w-m)/2,sy=(h-m)/2;
+  var sizes=[160,128,112,96,80,64],quals=[0.82,0.78,0.72,0.66,0.6];
+  for(var i=0;i<sizes.length;i++){
+    var cv=document.createElement("canvas");
+    cv.width=sizes[i];cv.height=sizes[i];
+    var ctx=cv.getContext("2d");
+    ctx.fillStyle="#ffffff";ctx.fillRect(0,0,sizes[i],sizes[i]);
+    ctx.drawImage(src,sx,sy,m,m,0,0,sizes[i],sizes[i]);
+    for(var j=0;j<quals.length;j++){
+      var url=cv.toDataURL("image/jpeg",quals[j]);
+      if(url.length<=PHOTO_MAX)return url;
+    }
+  }
+  return null;
+}
+function saveProfilePhoto(user,dataUrl){
+  if(!db||!currentUser||currentUser.uid!==user.uid)
+    return Promise.reject(new Error("login"));
+  if(!hasSave){
+    toast("Abra o aplicativo FarmRise uma vez para criar sua fazenda, depois troque a foto aqui.");
+    return Promise.reject(new Error("sem-save"));
+  }
+  /* Garante que o documento publico existe (com todos os campos)
+     antes de atualizar so a foto nele. */
+  publicPublished=false;
+  return publishOwnPublic(user,lastRank||{}).then(function(){
+    var batch=db.batch();
+    batch.update(db.collection("jogadores").doc(user.uid),{
+      "data.account.picture":dataUrl,
+      "data.account.color":""
+    });
+    var rankPic=dataUrl||user.photoURL||"";
+    batch.set(db.collection("ranking").doc(user.uid),
+      {picture:rankPic},{merge:true});
+    batch.set(db.collection("ranking_publico").doc(user.uid),{
+      picture:rankPic,
+      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+    },{merge:true});
+    return batch.commit();
+  }).then(function(){
+    publicPublished=false;
+    return loadProfile(user).then(function(){return loadRanking()}).then(updateMyPos);
+  });
+}
 function loadProfile(user){
   var st=$("profileState"),box=$("profileBox");
   st.classList.remove("hidden");st.textContent="Carregando seu perfil…";box.classList.add("hidden");
@@ -1082,10 +1215,12 @@ function loadProfile(user){
     var playerDoc=res[0].exists?(res[0].data()||{}):null;
     var rank=res[1].exists?(res[1].data()||{}):{};
     var save=playerDoc?(playerDoc.data&&typeof playerDoc.data==="object"?playerDoc.data:playerDoc):null;
+    lastRank=rank;hasSave=!!(save&&Array.isArray(save.animals));
     var published=publishOwnPublic(user,rank);
     var name=(save&&save.name)||rank.name||user.displayName||"Fazendeiro";
     var picture=(save&&save.account&&save.account.picture)||rank.picture||user.photoURL||"";
 
+    var photoHTML=photoEditHTML(picture);
     if(!save||!Array.isArray(save.animals)){
       st.classList.add("hidden");box.classList.remove("hidden");
       box.innerHTML=
@@ -1095,7 +1230,8 @@ function loadProfile(user){
         '<div class="notice" style="margin-top:18px">Sua conta já existe. Agora abra o aplicativo '+
         "<b>FarmRise</b> e entre com a <b>mesma conta Google</b> para começar sua fazenda, ganhar seus "+
         "primeiros animais e aparecer no ranking. Depois volte aqui para analisar seu perfil.</div>"+
-        '<p class="fine">Comprar animais e evoluir acontece no aplicativo — o portal é para acompanhar.</p>';
+        '<p class="fine">Comprar animais e evoluir acontece no aplicativo — o portal é para acompanhar.</p>'+photoHTML;
+      bindPhotoEdit(user);
       return;
     }
 
@@ -1138,6 +1274,7 @@ function loadProfile(user){
       '<h4 class="sub-h">Meus animais</h4>'+herdHTML(counts)+
       '<p class="fine">Base/mês em 1x é a estimativa sem impulso do Alimentar e sem o evento 50x. '+
       "Valores dentro do jogo. Para comprar animais, alimentar e evoluir, abra o aplicativo FarmRise.</p>"+
+      photoHTML+
       '<div class="profile-actions"><button class="btn btn-green btn-sm" id="profileRefresh" type="button">Atualizar perfil</button></div>';
     var copyBtn=$("copyId");
     if(copyBtn)copyBtn.onclick=function(){
@@ -1146,6 +1283,7 @@ function loadProfile(user){
         navigator.clipboard.writeText(accountId).then(done,function(){toast("Seu ID é "+accountId)});
       }else toast("Seu ID é "+accountId);
     };
+    bindPhotoEdit(user);
     $("profileRefresh").onclick=function(){
       publicPublished=false;
       loadProfile(user).then(function(){return loadRanking()}).then(updateMyPos);
