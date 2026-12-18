@@ -354,7 +354,7 @@ footer a{font-weight:900}
 
   <!-- ===== NÚMEROS DO RANKING ===== -->
   <div class="strip" aria-label="Números do ranking">
-    <div class="cell"><b id="stripPlayers">—</b><span>Fazendeiros no top 50</span></div>
+    <div class="cell"><b id="stripPlayers">—</b><span>Fazendeiros no jogo</span></div>
     <div class="cell"><b id="stripAnimals">—</b><span>Animais somados no top 50</span></div>
     <div class="cell"><b id="stripTop">—</b><span>Animais do 1º lugar</span></div>
     <div class="cell"><b>18</b><span>Espécies para colecionar</span></div>
@@ -836,6 +836,22 @@ function rankRowHTML(d,i){
       "<small>Nível "+lv+" · "+esc(title)+" · "+esc(d.country||"Brasil")+"</small></span></span>"+
     '<span class="rank-n"><b>'+fmt(d.animals)+"</b><small>animais</small></span></button>";
 }
+var totalFarmers=null;
+function updateStripPlayers(){
+  var el=$("stripPlayers");if(!el)return;
+  if(totalFarmers!=null)el.textContent=fmt(totalFarmers);
+  else if(rankDocs.length)el.textContent=fmt(rankDocs.length)+(rankDocs.length>=50?"+":"");
+  else el.textContent="—";
+}
+function loadPortalStats(){
+  if(!db)return Promise.resolve();
+  return db.collection("config").doc("portal_stats").get().then(function(doc){
+    var d=doc.exists?(doc.data()||{}):{};
+    if(d.totalFarmers!=null&&isFinite(+d.totalFarmers))
+      totalFarmers=Math.max(0,Math.floor(+d.totalFarmers));
+    updateStripPlayers();
+  }).catch(function(){updateStripPlayers()});
+}
 function renderRanking(){
   var q=($("rankSearch").value||"").trim().toLowerCase();
   var list=rankDocs.filter(function(d){
@@ -844,7 +860,7 @@ function renderRanking(){
   var pod=$("podium"),box=$("rankList");
   if(!rankDocs.length){
     pod.classList.add("hidden");box.innerHTML="";
-    $("stripPlayers").textContent="—";$("stripAnimals").textContent="—";
+    updateStripPlayers();$("stripAnimals").textContent="—";
     $("stripTop").textContent="—";$("rankFoot").textContent="";
     $("rankState").textContent="O ranking público está começando: os fazendeiros aparecem aqui conforme entram no portal com a conta do jogo. Você já entrou — atualize em instantes para se ver na lista!";
     $("rankState").classList.remove("hidden");return;
@@ -872,7 +888,7 @@ function renderRanking(){
     el.onclick=function(){openPublic(el.getAttribute("data-uid"))};
   });
   var totalAnimals=rankDocs.reduce(function(s,d){return s+(+d.animals||0)},0);
-  $("stripPlayers").textContent=fmt(rankDocs.length);
+  updateStripPlayers();
   $("stripAnimals").textContent=fmt(totalAnimals);
   $("stripTop").textContent=fmt(rankDocs[0].animals);
   $("rankFoot").textContent="Top "+rankDocs.length+" fazendeiros por quantidade de animais. "+
@@ -903,7 +919,7 @@ function applyRankSnap(snap){
 }
 function rankLoginNotice(){
   rankDocs=[];rankLoaded=false;myRankPos=null;
-  $("stripPlayers").textContent="—";$("stripAnimals").textContent="—";$("stripTop").textContent="—";
+  updateStripPlayers();$("stripAnimals").textContent="—";$("stripTop").textContent="—";
   $("podium").classList.add("hidden");$("rankList").innerHTML="";$("rankFoot").textContent="";
   var st=$("rankState");st.classList.remove("hidden");
   st.innerHTML='Entre com sua conta Google para ver o ranking mundial.<br>'+
@@ -922,6 +938,7 @@ function resetLoggedOutUI(prevUid){
 }
 function loadRanking(){
   if(!db)return Promise.resolve();
+  loadPortalStats();
   $("rankRefresh").disabled=true;
   /* O portal lê SOMENTE a coleção pública do ranking, que guarda apenas
      nome, foto, nível, animais e país. Os documentos completos do jogo
@@ -931,7 +948,7 @@ function loadRanking(){
     .catch(function(){return db.collection("ranking_publico").limit(50).get().then(applyRankSnap)})
     .catch(function(){
       rankLoaded=false;
-      $("stripPlayers").textContent="—";$("stripAnimals").textContent="—";$("stripTop").textContent="—";
+      updateStripPlayers();$("stripAnimals").textContent="—";$("stripTop").textContent="—";
       $("podium").classList.add("hidden");$("rankList").innerHTML="";$("rankFoot").textContent="";
       var st=$("rankState");st.classList.remove("hidden");
       st.textContent="Não foi possível carregar o ranking agora. Toque em Atualizar para tentar de novo.";
@@ -975,6 +992,25 @@ function backfillPublicRanking(user){
         batch.set(db.collection("ranking_publico").doc(doc.id),pub,{merge:true});n++;
       });
       return n?batch.commit():null;
+    }).then(function(){
+      /* Total de fazendeiros do jogo: contagem agregada (barata, nao
+         baixa documentos), menos os banidos. Grava SO o numero num
+         documento publico de estatisticas - nenhum dado de jogador. */
+      var col=db.collection("ranking");
+      if(!col.count)return null;
+      return Promise.all([
+        col.count().get(),
+        col.where("banned","==",true).count().get().catch(function(){return null})
+      ]).then(function(res){
+        var total=res[0].data().count||0;
+        var banned=res[1]?res[1].data().count||0:0;
+        totalFarmers=Math.max(0,total-banned);
+        updateStripPlayers();
+        return db.collection("config").doc("portal_stats").set({
+          totalFarmers:totalFarmers,
+          updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+        },{merge:true});
+      });
     }).catch(function(){backfillDone=false});
 }
 $("rankRefresh").onclick=function(){
