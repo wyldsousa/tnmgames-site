@@ -951,9 +951,31 @@ function publishOwnPublic(user,rank){
       return db.collection("ranking_publico").doc(user.uid).set(mini,{merge:true});
     }).catch(function(){});
 }
+var backfillDone=false;
+function backfillPublicRanking(user){
+  /* So o desenvolvedor: copia o top 50 do ranking do jogo para a
+     colecao publica, SOMENTE campos de exibicao (sanitizeRank descarta
+     cidade/estado/e-mail). Assim o ranking publico nasce completo sem
+     expor dados privados a ninguem. Requer regra permitindo isDev(). */
+  if(backfillDone||!user||user.email!=="wyld.sousa13@gmail.com")return Promise.resolve();
+  backfillDone=true;
+  return db.collection("ranking").orderBy("animals","desc").limit(50).get()
+    .then(function(snap){
+      var batch=db.batch(),n=0;
+      snap.forEach(function(doc){
+        var d=doc.data()||{};
+        if(d.banned)return;
+        var pub=sanitizeRank(d,doc.id);delete pub._uid;
+        if(pub.picture&&pub.picture.length>1000)pub.picture="";
+        pub.updatedAt=firebase.firestore.FieldValue.serverTimestamp();
+        batch.set(db.collection("ranking_publico").doc(doc.id),pub,{merge:true});n++;
+      });
+      return n?batch.commit():null;
+    }).catch(function(){backfillDone=false});
+}
 $("rankRefresh").onclick=function(){
   if(currentUser){publicPublished=false;
-    loadProfile(currentUser).then(function(){return loadRanking()}).then(updateMyPos);}
+    loadProfile(currentUser).then(function(){return backfillPublicRanking(currentUser)}).then(function(){return loadRanking()}).then(updateMyPos);}
   else loadRanking();
 };
 
@@ -1109,7 +1131,7 @@ try{
       $("navLogout").classList.toggle("hidden",!user);
       Array.prototype.forEach.call(document.querySelectorAll(".login-only"),function(el){el.classList.toggle("hidden",!!user)});
       Array.prototype.forEach.call(document.querySelectorAll(".logged-only"),function(el){el.classList.toggle("hidden",!user)});
-      if(user){loadProfile(user).then(function(){return loadRanking()}).then(updateMyPos)}
+      if(user){loadProfile(user).then(function(){return backfillPublicRanking(user)}).then(function(){return loadRanking()}).then(updateMyPos)}
       else{loadRanking();profileLoggedOut()}
     });
   }else{
