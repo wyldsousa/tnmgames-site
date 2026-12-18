@@ -683,6 +683,44 @@ function baseMonthly(counts){
   });
   return perSec*30*24*3600;
 }
+/* ===== projecao de ganhos do perfil =====
+   Mes de 30 dias, rebanho atual parado, valores ficticios do jogo.
+   Impulso normal = multiplicador da faixa de animais do Alimentar
+   (mesma tabela do aplicativo) ativo o mes inteiro.
+   Evento real = impulso o mes inteiro + 50x por 1h/dia (12h-13h).
+   50x mes inteiro = hipotetico, so para comparar (nao acontece). */
+var FEED_TIERS=[{max:50,mult:20},{max:75,mult:15},{max:100,mult:12},
+ {max:150,mult:8},{max:200,mult:6},{max:250,mult:5},{max:300,mult:4},
+ {max:400,mult:3},{max:Infinity,mult:2}];
+function feedMult(total){
+  total=Math.max(0,Math.floor(+total||0));
+  if(!total)return 0;
+  for(var i=0;i<FEED_TIERS.length;i++)if(total<=FEED_TIERS[i].max)return FEED_TIERS[i].mult;
+  return 2;
+}
+function moneyProj(v){return (+v||0)<1?money4(v):money(v)}
+function earningsHTML(counts,totalAnimals){
+  var base=baseMonthly(counts),total=Math.max(0,Math.floor(+totalAnimals||0))||rarityCounts(counts).total;
+  if(!base||!total)return '<h4 class="sub-h">Quanto faz por mês com impulso ativo</h4>'+
+    '<p class="fine">Sem animais no rebanho ainda — a projeção aparece quando a fazenda tiver animais.</p>';
+  var band=feedMult(total);
+  var normal=base*band;
+  var evento=base*((690*band)+(30*50))/720;
+  var cinquenta=base*50;
+  return '<h4 class="sub-h">Quanto faz por mês com impulso ativo</h4>'+
+    '<div class="stats">'+
+      '<div class="stat gold"><b>'+moneyProj(normal)+'</b><span>Impulso normal ('+band+'x) o mês inteiro</span></div>'+
+      '<div class="stat"><b>'+moneyProj(evento)+'</b><span>Impulso o mês inteiro + evento 50x todo dia</span></div>'+
+      '<div class="stat"><b>'+moneyProj(cinquenta)+'</b><span>Se fosse 50x o mês inteiro (hipotético)</span></div>'+
+    '</div>'+
+    '<p class="fine">Conta: base de '+money4(base)+'/mês em 1x (rebanho atual, mês de 30 dias) '+
+    '× '+band+'x, que é o impulso do Alimentar para '+fmt(total)+' animais. '+
+    'O evento 50x de verdade dura 1 hora por dia (12h–13h de Brasília) e só vale com impulso ativo, '+
+    'por isso a conta do meio mistura 23h/dia em '+band+'x com 1h/dia em 50x. '+
+    '50x o mês inteiro não acontece no jogo — é só comparação. Valores em R$ fictício do jogo, '+
+    'sem contar animais novos nem tempo sem impulso.</p>';
+}
+
 function herdHTML(counts){
   var entries=herdFromCounts(counts);
   if(!entries.length)return '<p class="fine">Nenhum animal ainda — o rebanho começa no aplicativo.</p>';
@@ -1045,6 +1083,7 @@ function openPublic(uid){
       '<div class="stat"><b>'+money4(baseMonthly(counts))+"</b><span>Base/mês em 1x</span></div>"+
       '<div class="stat"><b>'+fmt(rarityCounts(counts).rc["Mítico"])+"</b><span>Míticos</span></div>"+
     "</div>"+
+    earningsHTML(counts,d.animals)+
     '<h4 class="sub-h">Rebanho por raridade</h4>'+rarityHTML(counts)+
     '<h4 class="sub-h">Espécies da fazenda</h4>'+herdHTML(counts)+
     '<p class="fine">Perfil público: apenas nome, nível, animais, país e rendimentos do jogo.</p>';
@@ -1270,6 +1309,7 @@ function loadProfile(user){
         '<div class="stat"><b>'+fmt(agg.rc["Mítico"])+"</b><span>Míticos</span></div>"+
         '<div class="stat"><b>'+fmt(save.monthCoins)+"</b><span>Ferraduras do mês</span></div>"+
       "</div>"+
+      earningsHTML(counts,totalAnimals)+
       '<h4 class="sub-h">Rebanho por raridade</h4>'+rarityHTML(counts)+
       '<h4 class="sub-h">Meus animais</h4>'+herdHTML(counts)+
       '<p class="fine">Base/mês em 1x é a estimativa sem impulso do Alimentar e sem o evento 50x. '+
