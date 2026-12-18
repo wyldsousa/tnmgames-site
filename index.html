@@ -28,6 +28,9 @@ a{color:var(--green)}
 img{max-width:100%;display:block}
 .wrap{max-width:1140px;margin:auto;padding:0 20px}
 .hidden{display:none!important}
+body.logged-in .login-only,body:not(.logged-in) .logged-only{display:none!important}
+body.logged-in #navLogin,body:not(.logged-in) #navLogout{display:none!important}
+body.logged-in .hero .actions{display:none!important}
 
 /* ===== topo ===== */
 header{position:sticky;top:0;z-index:40;background:rgba(20,53,26,.92);backdrop-filter:blur(12px);
@@ -88,32 +91,7 @@ section{margin-top:44px;scroll-margin-top:92px}
 .skel{color:var(--muted);font-weight:800;padding:14px 4px}
 
 
-/* ===== páginas/abas ===== */
-var PAGES=["inicio","ranking","perfil","animais","informacoes","termos"];
-function showPage(name){
-  if(PAGES.indexOf(name)<0)name="inicio";
-  Array.prototype.forEach.call(document.querySelectorAll(".page"),function(el){
-    el.classList.toggle("on",el.getAttribute("data-page")===name);
-  });
-  Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(el){
-    var on=el.getAttribute("data-page")===name;
-    el.classList.toggle("on",on);el.setAttribute("aria-selected",on?"true":"false");
-    if(on&&el.scrollIntoView)el.scrollIntoView({block:"nearest",inline:"center"});
-  });
-  window.scrollTo(0,0);
-  if(name==="ranking"&&db)loadRanking().then(updateMyPos);
-}
-function routeFromHash(){
-  var h=(location.hash||"").replace(/^#\/?/,"");
-  var map={ranking:"ranking",perfil:"perfil",animais:"animais",evento:"informacoes",
-    "como-funciona":"informacoes",fazenda:"informacoes",duvidas:"informacoes",
-    termos:"termos",informacoes:"informacoes",inicio:"inicio","":"inicio"};
-  showPage(map[h]||"inicio");
-}
-Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(el){
-  el.onclick=function(){location.hash="#/"+el.getAttribute("data-page")};
-});
-window.addEventListener("hashchange",routeFromHash);
+/* ===== páginas/abas: CSS em .tabbar/.page abaixo ===== */
 
 /* ===== ranking ===== */
 .rank-tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
@@ -775,6 +753,7 @@ var firebaseConfig={apiKey:"AIzaSyDal3FyFHO8NiqPCvktmmr9X0-BCjOQjB0",
   storageBucket:"fazenda-novaterra.firebasestorage.app",messagingSenderId:"901513396668",
   appId:"1:901513396668:web:f4ad6751d483ac02ff6bb9"};
 var auth=null,db=null,currentUser=null,rankDocs=[],rankLoaded=false,myRankPos=null,ownRankDoc=null;
+var authResolved=false,authWasLoggedIn=false,currentPage="inicio";
 
 function setLoginBusy(busy){
   Array.prototype.forEach.call(document.querySelectorAll("[data-login]"),function(b){
@@ -797,20 +776,31 @@ function doLogin(){
   if(!auth){toast("O login ainda está carregando. Tente em instantes.");return}
   setLoginBusy(true);
   auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())
-    .then(function(){toast("Bem-vindo à fazenda! Carregando seu perfil…")})
+    .then(function(){toast("Bem-vindo à fazenda! Carregando seu perfil…");goToPage("perfil")})
     .catch(function(e){toast(loginError(e))})
     .then(function(){setLoginBusy(false)});
 }
 Array.prototype.forEach.call(document.querySelectorAll("[data-login]"),function(b){b.onclick=doLogin});
 $("navLogout").onclick=function(){
+  var prevUid=currentUser?currentUser.uid:null;
+  resetLoggedOutUI(prevUid);goToPage("inicio");
   if(auth)auth.signOut().then(function(){toast("Você saiu da conta. Até logo, fazendeiro!")});
 };
 
 
 /* ===== páginas/abas ===== */
 var PAGES=["inicio","ranking","perfil","animais","informacoes","termos"];
+function goToPage(name){
+  if(location.hash!=="#/"+name)location.hash="#/"+name;else showPage(name);
+}
 function showPage(name){
   if(PAGES.indexOf(name)<0)name="inicio";
+  if(name==="perfil"&&authResolved&&!currentUser){
+    name="inicio";
+    if(location.hash.indexOf("perfil")>=0&&history.replaceState)
+      history.replaceState(null,"","#/inicio");
+  }
+  currentPage=name;
   Array.prototype.forEach.call(document.querySelectorAll(".page"),function(el){
     el.classList.toggle("on",el.getAttribute("data-page")===name);
   });
@@ -854,6 +844,8 @@ function renderRanking(){
   var pod=$("podium"),box=$("rankList");
   if(!rankDocs.length){
     pod.classList.add("hidden");box.innerHTML="";
+    $("stripPlayers").textContent="—";$("stripAnimals").textContent="—";
+    $("stripTop").textContent="—";$("rankFoot").textContent="";
     $("rankState").textContent="O ranking público está começando: os fazendeiros aparecem aqui conforme entram no portal com a conta do jogo. Você já entrou — atualize em instantes para se ver na lista!";
     $("rankState").classList.remove("hidden");return;
   }
@@ -911,11 +903,22 @@ function applyRankSnap(snap){
 }
 function rankLoginNotice(){
   rankDocs=[];rankLoaded=false;myRankPos=null;
+  $("stripPlayers").textContent="—";$("stripAnimals").textContent="—";$("stripTop").textContent="—";
   $("podium").classList.add("hidden");$("rankList").innerHTML="";$("rankFoot").textContent="";
   var st=$("rankState");st.classList.remove("hidden");
   st.innerHTML='Entre com sua conta Google para ver o ranking mundial.<br>'+
     '<button class="btn btn-gold btn-sm" data-login-dyn>Entrar com Google</button>';
   st.querySelector("[data-login-dyn]").onclick=doLogin;
+}
+function resetLoggedOutUI(prevUid){
+  currentUser=null;
+  document.body.classList.remove("logged-in");
+  $("navLogin").classList.remove("hidden");
+  $("navLogout").classList.add("hidden");
+  Array.prototype.forEach.call(document.querySelectorAll(".login-only"),function(el){el.classList.remove("hidden")});
+  Array.prototype.forEach.call(document.querySelectorAll(".logged-only"),function(el){el.classList.add("hidden")});
+  if(prevUid)rankDocs=rankDocs.filter(function(d){return d._uid!==prevUid});
+  profileLoggedOut();closePublic();renderRanking();
 }
 function loadRanking(){
   if(!db)return Promise.resolve();
@@ -928,7 +931,8 @@ function loadRanking(){
     .catch(function(){return db.collection("ranking_publico").limit(50).get().then(applyRankSnap)})
     .catch(function(){
       rankLoaded=false;
-      $("podium").classList.add("hidden");$("rankList").innerHTML="";
+      $("stripPlayers").textContent="—";$("stripAnimals").textContent="—";$("stripTop").textContent="—";
+      $("podium").classList.add("hidden");$("rankList").innerHTML="";$("rankFoot").textContent="";
       var st=$("rankState");st.classList.remove("hidden");
       st.textContent="Não foi possível carregar o ranking agora. Toque em Atualizar para tentar de novo.";
     })
@@ -938,7 +942,7 @@ var publicPublished=false;
 function publishOwnPublic(user,rank){
   /* Publica o próprio perfil público (só campos de exibição) para o
      ranking do site não depender do documento completo do jogo. */
-  if(publicPublished||!rank||rank.animals==null)return Promise.resolve();
+  if(publicPublished||!rank||rank.animals==null||!currentUser||currentUser.uid!==user.uid)return Promise.resolve();
   publicPublished=true;
   ownRankDoc=sanitizeRank(rank,user.uid);
   var pub=sanitizeRank(rank,user.uid);delete pub._uid;
@@ -1021,7 +1025,8 @@ function updateMyPos(){
 }
 /* ===== meu perfil ===== */
 function profileLoggedOut(){
-  $("profileBox").classList.add("hidden");
+  ownRankDoc=null;myRankPos=null;publicPublished=false;backfillDone=false;
+  var box=$("profileBox");box.innerHTML="";box.classList.add("hidden");
   var st=$("profileState");st.classList.remove("hidden");
   st.innerHTML="Você ainda não entrou. Crie sua conta ou entre com a mesma conta Google que usa no "+
     'FarmRise para analisar seu perfil, seu rebanho e seus rendimentos.<br>'+
@@ -1037,6 +1042,7 @@ function loadProfile(user){
     db.collection("jogadores").doc(user.uid).get(),
     db.collection("ranking").doc(user.uid).get()
   ]).then(function(res){
+    if(!currentUser||currentUser.uid!==user.uid)return;
     var playerDoc=res[0].exists?(res[0].data()||{}):null;
     var rank=res[1].exists?(res[1].data()||{}):{};
     var save=playerDoc?(playerDoc.data&&typeof playerDoc.data==="object"?playerDoc.data:playerDoc):null;
@@ -1112,7 +1118,8 @@ function loadProfile(user){
       return loadRanking();
     }).then(updateMyPos);
   }).catch(function(){
-    box.classList.add("hidden");st.classList.remove("hidden");
+    if(!currentUser||currentUser.uid!==user.uid)return;
+    box.innerHTML="";box.classList.add("hidden");st.classList.remove("hidden");
     st.innerHTML="Não foi possível carregar seu perfil agora. Verifique sua conexão e tente de novo."+
       '<br><button class="btn btn-gold btn-sm" id="profileRetry">Tentar de novo</button>';
     $("profileRetry").onclick=function(){loadProfile(user)};
@@ -1126,13 +1133,23 @@ try{
     if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
     auth=firebase.auth();db=firebase.firestore();
     auth.onAuthStateChanged(function(user){
-      currentUser=user||null;
+      var wasLoggedIn=authWasLoggedIn,prevUid=currentUser?currentUser.uid:null;
+      authResolved=true;currentUser=user||null;
+      document.body.classList.toggle("logged-in",!!user);
       $("navLogin").classList.toggle("hidden",!!user);
       $("navLogout").classList.toggle("hidden",!user);
       Array.prototype.forEach.call(document.querySelectorAll(".login-only"),function(el){el.classList.toggle("hidden",!!user)});
       Array.prototype.forEach.call(document.querySelectorAll(".logged-only"),function(el){el.classList.toggle("hidden",!user)});
-      if(user){loadProfile(user).then(function(){return backfillPublicRanking(user)}).then(function(){return loadRanking()}).then(updateMyPos)}
-      else{loadRanking();profileLoggedOut()}
+      if(user){
+        authWasLoggedIn=true;
+        if(!wasLoggedIn&&(currentPage==="inicio"||!location.hash))goToPage("perfil");
+        loadProfile(user).then(function(){return backfillPublicRanking(user)}).then(function(){return loadRanking()}).then(updateMyPos);
+      }else{
+        authWasLoggedIn=false;
+        resetLoggedOutUI(prevUid);
+        if(wasLoggedIn||currentPage==="perfil")goToPage("inicio");
+        loadRanking();
+      }
     });
   }else{
     $("rankState").textContent="Não foi possível conectar ao servidor do jogo agora. Atualize a página.";
