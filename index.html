@@ -687,8 +687,8 @@ function baseMonthly(counts){
    Mes de 30 dias, rebanho atual parado, valores ficticios do jogo.
    Impulso normal = multiplicador da faixa de animais do Alimentar
    (mesma tabela do aplicativo) ativo o mes inteiro.
-   Evento real = impulso o mes inteiro + 50x por 1h/dia (12h-13h).
-   50x mes inteiro = hipotetico, so para comparar (nao acontece). */
+   Evento real = impulso o mes inteiro + 50x por 1h/dia (12h-13h),
+   ou seja 23h/dia no impulso normal e 1h/dia em 50x. */
 var FEED_TIERS=[{max:50,mult:20},{max:75,mult:15},{max:100,mult:12},
  {max:150,mult:8},{max:200,mult:6},{max:250,mult:5},{max:300,mult:4},
  {max:400,mult:3},{max:Infinity,mult:2}];
@@ -706,19 +706,16 @@ function earningsHTML(counts,totalAnimals){
   var band=feedMult(total);
   var normal=base*band;
   var evento=base*((690*band)+(30*50))/720;
-  var cinquenta=base*50;
   return '<h4 class="sub-h">Quanto faz por mês com impulso ativo</h4>'+
     '<div class="stats">'+
       '<div class="stat gold"><b>'+moneyProj(normal)+'</b><span>Impulso normal ('+band+'x) o mês inteiro</span></div>'+
-      '<div class="stat"><b>'+moneyProj(evento)+'</b><span>Impulso o mês inteiro + evento 50x todo dia</span></div>'+
-      '<div class="stat"><b>'+moneyProj(cinquenta)+'</b><span>Se fosse 50x o mês inteiro (hipotético)</span></div>'+
+      '<div class="stat"><b>'+moneyProj(evento)+'</b><span>Impulso o mês inteiro + evento 50x (1h/dia)</span></div>'+
     '</div>'+
     '<p class="fine">Conta: base de '+money4(base)+'/mês em 1x (rebanho atual, mês de 30 dias) '+
     '× '+band+'x, que é o impulso do Alimentar para '+fmt(total)+' animais. '+
-    'O evento 50x de verdade dura 1 hora por dia (12h–13h de Brasília) e só vale com impulso ativo, '+
-    'por isso a conta do meio mistura 23h/dia em '+band+'x com 1h/dia em 50x. '+
-    '50x o mês inteiro não acontece no jogo — é só comparação. Valores em R$ fictício do jogo, '+
-    'sem contar animais novos nem tempo sem impulso.</p>';
+    'O evento 50x dura só 1 hora por dia (12h–13h de Brasília) e só vale com impulso ativo, '+
+    'por isso a segunda conta mistura 23h/dia em '+band+'x com 1h/dia em 50x, o mês inteiro. '+
+    'Valores em R$ fictício do jogo, sem contar animais novos nem tempo sem impulso.</p>';
 }
 
 function herdHTML(counts){
