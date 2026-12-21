@@ -746,7 +746,7 @@ pt:{
  newAccountNotice:"Sua conta já existe. Agora abra o aplicativo <b>FarmRise</b> e entre com a <b>mesma conta Google</b> para começar sua fazenda, ganhar seus primeiros animais e aparecer no ranking. Depois volte aqui para analisar seu perfil.",
  newAccountFine:"Comprar animais e evoluir acontece no aplicativo — o portal é para acompanhar.",
  copy:"Copiar",
- xpToNext:" · faltam {n} XP para {name} (nível {lv})",xpMax:" · nível máximo alcançado!",
+ xpToNext:" · faltam {n} XP para {name} (nível {lv})",xpToNextLevel:" · faltam {n} XP para o nível {lv}",
  statWorldRanking:"Ranking mundial",statHorseshoes:"Ferraduras",statSpecies:"Espécies",
  statMonthHorseshoes:"Ferraduras do mês",myAnimals:"Meus animais",
  profileFine:"Base/mês em 1x é a estimativa sem impulso do Alimentar e sem o evento 50x. Valores dentro do jogo. Para comprar animais, alimentar e evoluir, abra o aplicativo FarmRise.",
@@ -909,7 +909,7 @@ en:{
  newAccountNotice:"Your account already exists. Now open the <b>FarmRise</b> app and sign in with the <b>same Google account</b> to start your farm, earn your first animals and appear in the ranking. Then come back here to check your profile.",
  newAccountFine:"Buying animals and evolving happens in the app — the portal is for following along.",
  copy:"Copy",
- xpToNext:" · {n} XP to {name} (level {lv})",xpMax:" · maximum level reached!",
+ xpToNext:" · {n} XP to {name} (level {lv})",xpToNextLevel:" · {n} XP to level {lv}",
  statWorldRanking:"World ranking",statHorseshoes:"Horseshoes",statSpecies:"Species",
  statMonthHorseshoes:"Horseshoes this month",myAnimals:"My animals",
  profileFine:"Base/month at 1x is the estimate without the Feed boost and without the 50x event. In-game values. To buy animals, feed and evolve, open the FarmRise app.",
@@ -1072,7 +1072,7 @@ it:{
  newAccountNotice:"Il tuo account esiste già. Ora apri l'app <b>FarmRise</b> e accedi con lo <b>stesso account Google</b> per iniziare la tua fattoria, ottenere i primi animali e comparire nella classifica. Poi torna qui per controllare il tuo profilo.",
  newAccountFine:"Comprare animali ed evolvere avviene nell'app — il portale serve per seguire tutto.",
  copy:"Copia",
- xpToNext:" · mancano {n} XP per {name} (livello {lv})",xpMax:" · livello massimo raggiunto!",
+ xpToNext:" · mancano {n} XP per {name} (livello {lv})",xpToNextLevel:" · mancano {n} XP per il livello {lv}",
  statWorldRanking:"Classifica mondiale",statHorseshoes:"Ferri di cavallo",statSpecies:"Specie",
  statMonthHorseshoes:"Ferri di cavallo del mese",myAnimals:"I miei animali",
  profileFine:"Base/mese a 1x è la stima senza il potenziamento Alimenta e senza l'evento 50x. Valori di gioco. Per comprare animali, alimentare ed evolvere, apri l'app FarmRise.",
@@ -1144,7 +1144,7 @@ var LEVEL_I18N={
  en:["Farm Apprentice","Foreman","Farmer","Experienced Farmer","Herd Owner","Countryside Baron","Rural Tycoon","FarmRise Legend"],
  it:["Apprendista della Fattoria","Caposquadra","Contadino","Contadino Esperto","Proprietario di Mandria","Barone della Campagna","Magnate Rurale","Leggenda FarmRise"]
 };
-function levelName(i){return (LEVEL_I18N[LANG]&&LEVEL_I18N[LANG][i])||LEVELS[i].name}
+function levelName(i){i=Math.min(i,LEVELS.length-1);return (LEVEL_I18N[LANG]&&LEVEL_I18N[LANG][i])||LEVELS[i].name}
 var ANIMAL_I18N={
  en:{
   galinha:["Hen","The first resident of almost every farm. Small, noisy and always earning."],
@@ -1296,7 +1296,26 @@ var byId={};ANIMALS.forEach(function(a){byId[a.id]=a});
 var LEVELS=[{xp:0,name:"Aprendiz de Fazenda"},{xp:100,name:"Capataz"},{xp:250,name:"Fazendeiro"},
  {xp:500,name:"Fazendeiro Experiente"},{xp:900,name:"Dono de Rebanho"},{xp:1500,name:"Barão do Campo"},
  {xp:2400,name:"Magnata Rural"},{xp:4000,name:"Lenda FarmRise"}];
-function levelOf(xp){var l=0;LEVELS.forEach(function(lv,i){if((+xp||0)>=lv.xp)l=i});return l}
+/* Não há nível máximo: depois do nível 8 (4.000 XP, título Lenda FarmRise)
+   os níveis continuam para sempre. Cada nível seguinte pede 800 XP a mais
+   que o passo anterior (nível 9 = 6.400 XP, 10 = 9.600, 11 = 13.600...),
+   e o título continua sendo Lenda FarmRise. */
+function xpForLevelIndex(i){
+  if(i<LEVELS.length)return LEVELS[i].xp;
+  var n=i-(LEVELS.length-1);
+  return 4000+1600*n+400*n*(n+1);
+}
+function levelOf(xp){
+  xp=Math.max(0,+xp||0);
+  var l=0;
+  if(xp>4000){
+    var n=Math.floor((-2000+Math.sqrt(4000000+1600*(xp-4000)))/800);
+    l=(LEVELS.length-1)+Math.max(0,n);
+  }
+  while(xp>=xpForLevelIndex(l+1))l++;
+  while(l>0&&xp<xpForLevelIndex(l))l--;
+  return l;
+}
 function monoOf(name){
   var parts=String(name||"?").replace(/[^A-Za-zÀ-ÿ ]/g,"").trim().split(/\s+/);
   return ((parts[0]||"?")[0]+(parts.length>1?parts[parts.length-1][0]:"")).toUpperCase();
@@ -1921,8 +1940,8 @@ function loadProfile(user){
     save.animals.forEach(function(id){counts[id]=(counts[id]||0)+1});
     if(!Object.keys(counts).length&&rank.animalsBySpecies)counts=rank.animalsBySpecies;
     var xp=+save.xp||+rank.xp||0,li=levelOf(xp),lv=li+1;
-    var cur=LEVELS[li],next=LEVELS[li+1]||null;
-    var pct=next?Math.min(100,Math.round((xp-cur.xp)/(next.xp-cur.xp)*100)):100;
+    var curXp=xpForLevelIndex(li),nextXp=xpForLevelIndex(li+1);
+    var pct=Math.min(100,Math.round((xp-curXp)/(nextXp-curXp)*100));
     var agg=rarityCounts(counts);
     var totalAnimals=rank.animals!=null?+rank.animals:save.animals.length;
     var accountId=save.accountId||rank.accountId||"";
@@ -1939,8 +1958,9 @@ function loadProfile(user){
       '<div class="xpbar" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100">'+
         '<i style="width:'+pct+'%"></i></div>'+
       '<div class="xp-txt">'+fmt(xp)+" XP"+
-        (next?esc(t("xpToNext",{n:fmt(next.xp-xp),name:levelName(li+1),lv:lv+1}))
-             :esc(t("xpMax")))+"</div>"+
+        esc(li+1<LEVELS.length
+          ?t("xpToNext",{n:fmt(nextXp-xp),name:levelName(li+1),lv:lv+1})
+          :t("xpToNextLevel",{n:fmt(nextXp-xp),lv:lv+1}))+"</div>"+
       '<div class="stats">'+
         '<div class="stat"><b>'+fmt(totalAnimals)+"</b><span>"+t("statAnimals")+"</span></div>"+
         '<div class="stat"><b id="statRankPos">'+esc(posTxt)+"</b><span>"+t("statWorldRanking")+"</span></div>"+
