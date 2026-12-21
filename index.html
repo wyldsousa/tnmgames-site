@@ -1296,24 +1296,28 @@ var byId={};ANIMALS.forEach(function(a){byId[a.id]=a});
 var LEVELS=[{xp:0,name:"Aprendiz de Fazenda"},{xp:100,name:"Capataz"},{xp:250,name:"Fazendeiro"},
  {xp:500,name:"Fazendeiro Experiente"},{xp:900,name:"Dono de Rebanho"},{xp:1500,name:"Barão do Campo"},
  {xp:2400,name:"Magnata Rural"},{xp:4000,name:"Lenda FarmRise"}];
-/* Não há nível máximo: depois do nível 8 (4.000 XP, título Lenda FarmRise)
-   os níveis continuam para sempre. Cada nível seguinte pede 800 XP a mais
-   que o passo anterior (nível 9 = 6.400 XP, 10 = 9.600, 11 = 13.600...),
-   e o título continua sendo Lenda FarmRise. */
+/* Não há nível máximo. Mesma fórmula do jogo: níveis 1 a 8 pela tabela
+   acima; depois do nível 8 (4.000 XP, título Lenda FarmRise), cada nível
+   pede 25% mais XP que o passo anterior, arredondado à dezena
+   (nível 9 = 6.000 XP, 10 = 8.500, 11 = 11.630...), e o título continua
+   sendo Lenda FarmRise. */
+function levelGapFor(lvNum){
+  return Math.round(2000*Math.pow(1.25,Math.max(0,lvNum-8))/10)*10;
+}
 function xpForLevelIndex(i){
+  i=Math.max(0,Math.floor(i||0));
   if(i<LEVELS.length)return LEVELS[i].xp;
-  var n=i-(LEVELS.length-1);
-  return 4000+1600*n+400*n*(n+1);
+  var xp=LEVELS[LEVELS.length-1].xp;
+  for(var n=LEVELS.length;n<=i;n++)xp+=levelGapFor(n);
+  return xp;
 }
 function levelOf(xp){
   xp=Math.max(0,+xp||0);
   var l=0;
-  if(xp>4000){
-    var n=Math.floor((-2000+Math.sqrt(4000000+1600*(xp-4000)))/800);
-    l=(LEVELS.length-1)+Math.max(0,n);
-  }
-  while(xp>=xpForLevelIndex(l+1))l++;
-  while(l>0&&xp<xpForLevelIndex(l))l--;
+  LEVELS.forEach(function(lv,i){if(xp>=lv.xp)l=i});
+  if(l<LEVELS.length-1)return l;
+  var cur=LEVELS[l].xp;
+  while(xp>=cur+levelGapFor(l+1)){cur+=levelGapFor(l+1);l++}
   return l;
 }
 function monoOf(name){
