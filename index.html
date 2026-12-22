@@ -334,6 +334,84 @@ footer a{font-weight:900}
   .feats{grid-template-columns:1fr}
   .profile-top{align-items:flex-start}
 }
+.rank-scope{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.scope-seg{display:inline-flex;background:#eef8e6;border:2px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+.scope-seg button{border:0;background:none;border-radius:999px;padding:9px 20px;font-weight:900;
+  color:var(--muted);min-height:42px;font-size:15px}
+.scope-seg button.on{background:var(--green);color:#fff;box-shadow:0 4px 12px rgba(46,125,50,.35)}
+.country-pick{display:inline-flex;align-items:center;gap:9px;font-weight:900;color:var(--dark);font-size:14.5px}
+.country-pick select{font:inherit;font-weight:800;color:var(--ink);background:#f2f9ea;
+  border:2px solid var(--line);border-radius:999px;padding:9px 14px;min-height:46px;max-width:230px}
+.rank-tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+/* ===== chat de suporte ===== */
+.support-fab{position:fixed;right:18px;z-index:70;
+  bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  display:inline-flex;align-items:center;gap:9px;border:0;border-radius:999px;
+  padding:13px 20px;background:linear-gradient(180deg,#57b84f,var(--green));color:#fff;
+  font-family:"Fredoka","Nunito",sans-serif;font-weight:600;font-size:16px;
+  box-shadow:0 6px 0 #1b4d1f,0 16px 34px rgba(20,53,26,.4)}
+.support-fab svg{width:21px;height:21px}
+.support-fab:active{transform:translateY(2px)}
+.support-badge{background:#e53935;color:#fff;font-family:"Nunito",sans-serif;font-weight:900;
+  font-size:12.5px;border-radius:999px;min-width:23px;height:23px;display:grid;place-items:center;padding:0 6px}
+.support-panel{position:fixed;right:18px;z-index:75;width:min(420px,calc(100vw - 24px));
+  bottom:calc(86px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:#fff;border-radius:26px;box-shadow:0 26px 60px rgba(10,35,16,.45);
+  display:flex;flex-direction:column;overflow:hidden;max-height:min(640px,calc(100dvh - 120px))}
+.support-head{display:flex;align-items:center;gap:12px;background:linear-gradient(160deg,var(--dark2),var(--dark));
+  color:#fff;padding:15px 18px}
+.support-head img{width:44px;height:44px;border-radius:14px;object-fit:cover;border:2px solid #ffffff55}
+.support-head h3{font-size:19px;line-height:1.15}
+.support-head p{font-size:13px;font-weight:700;color:#cdeedd;line-height:1.4}
+.support-x{margin-left:auto;width:42px;height:42px;flex:0 0 auto;border-radius:50%;border:0;
+  background:#ffffff26;color:#fff;font-size:20px;font-weight:900;line-height:1}
+.support-body{display:flex;flex-direction:column;min-height:0;flex:1}
+.support-gate{padding:24px 22px;line-height:1.65;font-weight:700;color:#38512f}
+.support-gate .btn{margin-top:14px}
+.support-inbox{overflow:auto;padding:10px;min-height:180px}
+.support-chat-row{display:flex;gap:11px;align-items:center;width:100%;text-align:left;background:none;
+  border:0;border-bottom:1px solid var(--line);padding:11px 8px;font:inherit;color:var(--ink);border-radius:14px}
+.support-chat-row:hover{background:#f2f9ea}
+.support-chat-row .who{min-width:0;flex:1}
+.support-chat-row .nm{font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.support-chat-row small{display:block;color:var(--muted);font-weight:700;font-size:13px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.support-chat-row time{font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap}
+.unread-dot{width:11px;height:11px;border-radius:50%;background:#e53935;flex:0 0 auto}
+.support-empty{color:var(--muted);font-weight:800;padding:22px 14px;line-height:1.6;text-align:center}
+.support-chatview{display:flex;flex-direction:column;min-height:0;flex:1}
+.support-back{align-self:flex-start;background:none;border:0;color:var(--green);font-weight:900;
+  padding:10px 16px 0;min-height:40px}
+.support-who{padding:8px 18px 0;font-weight:900;color:var(--dark);overflow-wrap:anywhere}
+.support-who small{display:block;color:var(--muted);font-weight:700}
+.support-msgs{overflow:auto;padding:16px 16px 8px;display:flex;flex-direction:column;gap:9px;
+  min-height:220px;flex:1;background:#f7fbf1}
+.msg{max-width:84%;padding:10px 14px;border-radius:19px;line-height:1.5;font-weight:600;
+  overflow-wrap:anywhere;white-space:pre-wrap}
+.msg.mine{align-self:flex-end;background:linear-gradient(180deg,#57b84f,var(--green));color:#fff;
+  border-bottom-right-radius:6px}
+.msg.theirs{align-self:flex-start;background:#fff;border:1.5px solid var(--line);color:var(--ink);
+  border-bottom-left-radius:6px}
+.msg .msg-from{display:block;font-size:11.5px;font-weight:900;letter-spacing:.04em;
+  text-transform:uppercase;opacity:.75;margin-bottom:2px}
+.msg time{display:block;font-size:11.5px;font-weight:800;opacity:.7;margin-top:4px;text-align:right}
+.support-form{display:flex;gap:9px;align-items:flex-end;padding:12px 14px 6px;background:#fff}
+.support-form textarea{flex:1;font:inherit;font-weight:600;color:var(--ink);border:2px solid var(--line);
+  border-radius:19px;padding:11px 15px;resize:none;max-height:110px;min-height:47px;outline:none}
+.support-form textarea:focus{border-color:var(--green2)}
+.support-send{flex:0 0 auto;width:47px;height:47px;border-radius:50%;border:0;color:#fff;
+  background:linear-gradient(180deg,#57b84f,var(--green));box-shadow:0 4px 0 #1b4d1f;
+  display:grid;place-items:center}
+.support-send svg{width:20px;height:20px}
+.support-send[disabled]{opacity:.6;cursor:wait}
+.support-hint{padding:4px 18px 14px;font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.5}
+@media(max-width:560px){
+  .support-fab{right:12px;padding:12px 17px}
+  .support-panel{right:12px;left:12px;width:auto}
+  .country-pick{flex:1 1 100%}
+  .country-pick select{flex:1;max-width:none}
+}
+
 </style>
 </head>
 <body>
@@ -348,6 +426,7 @@ footer a{font-weight:900}
       <a href="#/perfil" data-i18n="navProfile">Meu perfil</a>
       <a href="#/animais" data-i18n="navAnimals">Animais</a>
       <a href="#/informacoes" data-i18n="navInfo">Informações</a>
+      <a href="#suporte" id="navSupport" data-i18n="navSupport">Suporte</a>
       <div class="lang-wrap">
         <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Escolher idioma"><span id="langBtnLabel">Português</span><span aria-hidden="true">▾</span></button>
         <div class="lang-menu hidden" id="langMenu" role="menu">
@@ -409,6 +488,16 @@ footer a{font-weight:900}
       <p data-i18n="rankP">Quem tem mais animais lidera. No ranking aparecem só nome, nível, quantidade de animais e país — nada de cidade, estado ou e-mail. Toque em um fazendeiro para ver o perfil público dele.</p>
     </div>
     <div class="card solo">
+        <div class="rank-scope">
+          <div class="scope-seg" role="group" data-i18n-aria="rankScopeAria" aria-label="Escolher ranking global ou do país">
+            <button type="button" id="scopeGlobal" class="on" aria-pressed="true" data-i18n="rankGlobal">Global</button>
+            <button type="button" id="scopeCountry" aria-pressed="false" data-i18n="rankCountry">País</button>
+          </div>
+          <label class="country-pick hidden" id="countryPickWrap">
+            <span data-i18n="chooseCountry">Escolher país</span>
+            <select id="countrySelect" data-i18n-aria="chooseCountry" aria-label="Escolher país"></select>
+          </label>
+        </div>
         <div class="rank-tools">
           <label class="search">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -512,6 +601,7 @@ footer a{font-weight:900}
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="vsHere3">Ver seu rebanho e seus rendimentos</span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="vsHere4">Consultar o ranking mundial</span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="vsHere5">Conhecer os animais e o evento 50x</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="vsHere6">Falar com o suporte pelo chat</span></li>
         </ul>
       </div>
       <div class="col app">
@@ -565,6 +655,8 @@ footer a{font-weight:900}
         <p data-i18n="faq5A">O ranking ordena pela quantidade de animais. Abra caixas no aplicativo, complete missões e participe das expedições e sorteios para aumentar seu rebanho — e volte aqui para acompanhar sua posição.</p></details>
       <details><summary data-i18n="faq6Q">Os valores em R$ são dinheiro de verdade?</summary>
         <p data-i18n="faq6A">Os rendimentos mostrados são valores dentro do jogo, usados para acompanhar a evolução da sua fazenda.</p></details>
+      <details><summary data-i18n="faq7Q">Como falo com o suporte?</summary>
+        <p data-i18n="faq7A">Toque no botão Suporte no canto da tela e entre com sua conta Google. Escreva sua dúvida no chat que a equipe responde por ali mesmo — você pode voltar depois para ver a resposta.</p></details>
     </div>
   </section>
 
@@ -628,6 +720,41 @@ footer a{font-weight:900}
   © 2026 TNMgames
 </footer>
 
+<!-- ===== CHAT DE SUPORTE ===== -->
+<button type="button" class="support-fab" id="supportFab" aria-haspopup="dialog" aria-expanded="false" aria-controls="supportPanel">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg>
+  <span data-i18n="support">Suporte</span>
+  <span class="support-badge hidden" id="supportBadge">0</span>
+</button>
+<div class="support-panel hidden" id="supportPanel" role="dialog" aria-labelledby="supportTitle">
+  <div class="support-head">
+    <img src="assets/galinha-moeda.png" alt="">
+    <div>
+      <h3 id="supportTitle" data-i18n="supportTitle">Suporte FarmRise</h3>
+      <p id="supportSub">Fale com a equipe do jogo</p>
+    </div>
+    <button type="button" class="support-x" id="supportClose" data-i18n-aria="supportClose" aria-label="Fechar o chat de suporte">×</button>
+  </div>
+  <div class="support-body">
+    <div class="support-gate hidden" id="supportGate"></div>
+    <div class="support-inbox hidden" id="supportInbox"></div>
+    <div class="support-chatview hidden" id="supportChatView">
+      <button type="button" class="support-back hidden" id="supportBack" data-i18n="supportBack">← Todas as conversas</button>
+      <div class="support-who hidden" id="supportWho"></div>
+      <div class="support-msgs" id="supportMsgs" aria-live="polite"></div>
+      <form class="support-form" id="supportForm">
+        <textarea id="supportInput" rows="1" maxlength="1000"
+          data-i18n-ph="supportPlaceholder" data-i18n-aria="supportPlaceholder"
+          placeholder="Escreva sua mensagem…" aria-label="Escreva sua mensagem"></textarea>
+        <button type="submit" class="support-send" id="supportSend" data-i18n-aria="supportSend" aria-label="Enviar mensagem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+        </button>
+      </form>
+      <p class="support-hint" id="supportHint"></p>
+    </div>
+  </div>
+</div>
+
 <div class="modal hidden" id="pubModal" role="dialog" aria-modal="true" aria-labelledby="pubName">
   <div class="modal-bg" data-close></div>
   <div class="modal-card">
@@ -669,8 +796,8 @@ pt:{
  heroNote:"Aqui você acompanha sua fazenda. Comprar animais, evoluir e jogar é no aplicativo.",
  stripAria:"Números do ranking",stripPlayers:"Fazendeiros no top 50",stripAnimals:"Animais somados no top 50",
  stripTop:"Animais do 1º lugar",stripSpecies:"Espécies para colecionar",
- rankKick:"Ranking mundial",rankH2:"Os maiores fazendeiros",
- rankP:"Quem tem mais animais lidera. No ranking aparecem só nome, nível, quantidade de animais e país — nada de cidade, estado ou e-mail. Toque em um fazendeiro para ver o perfil público dele.",
+ rankKick:"Ranking",rankH2:"Os maiores fazendeiros",
+ rankP:"Quem tem mais animais lidera. Escolha o ranking global ou o ranking do país. No ranking aparecem só nome, nível, quantidade de animais e país — nada de cidade, estado ou e-mail. Toque em um fazendeiro para ver o perfil público dele.",
  searchPh:"Buscar fazendeiro pelo nome…",refresh:"Atualizar",
  profileKick:"Meu perfil",profileH2:"Sua fazenda em números",
  eventKick:"Evento diário",eventH2:"Hora do 50x, todo dia",
@@ -749,6 +876,7 @@ pt:{
  rankEmpty:"O ranking público está começando: os fazendeiros aparecem aqui conforme entram no portal com a conta do jogo. Você já entrou — atualize em instantes para se ver na lista!",
  rankNoResults:"Nenhum fazendeiro com esse nome no top 50.",
  rankFoot:"Top {n} fazendeiros por quantidade de animais. Mostramos apenas nome, nível, animais e país.",
+ navSupport:"Suporte",rankScopeAria:"Escolher ranking global ou do país",rankGlobal:"Global",rankCountry:"País",chooseCountry:"Escolher país",vsHere6:"Falar com o suporte pelo chat",faq7Q:"Como falo com o suporte?",faq7A:"Toque no botão Suporte no canto da tela e entre com sua conta Google. Escreva sua dúvida no chat que a equipe responde por ali mesmo — você pode voltar depois para ver a resposta.",rankCountryEmpty:"Ainda não há fazendeiros de {country} neste ranking. Conforme os jogadores desse país entram no portal com a conta do jogo, eles aparecem aqui.",rankCountryFoot:"Top {n} fazendeiros de {country} por quantidade de animais. Mostramos apenas nome, nível, animais e país.",rankPosCountry:"{pos}º no ranking de {country}",support:"Suporte",supportTitle:"Suporte FarmRise",supportClose:"Fechar o chat de suporte",supportSub:"Fale com a equipe do jogo",supportAdminSub:"Conversas dos jogadores — toque para responder",supportLogin:"Entre com sua conta Google para falar com o suporte. É a mesma conta do jogo, assim a equipe já sabe qual é a sua fazenda.",supportPlaceholder:"Escreva sua mensagem…",supportSend:"Enviar mensagem",supportEmpty:"Olá, fazendeiro! Escreva sua dúvida aqui que a equipe do FarmRise responde neste chat.",supportAdminEmpty:"Nenhuma conversa ainda. Quando um jogador escrever para o suporte, a conversa aparece aqui.",supportPickChat:"Escolha uma conversa para responder.",supportBack:"← Todas as conversas",supportTeam:"Equipe FarmRise",supportYou:"Você",supportHint:"A resposta aparece neste chat. A equipe vê seu nome e seu e-mail para poder ajudar — nunca compartilhe sua senha.",supportAdminHint:"Você está respondendo como Equipe FarmRise. O jogador vê a resposta no chat dele aqui no portal.",supportError:"Não foi possível carregar o chat agora. Feche e abra o suporte para tentar de novo.",supportSendError:"Não foi possível enviar agora. Verifique sua conexão e tente de novo.",
  rankLogin:"Entre com sua conta Google para ver o ranking mundial.",
  rankLoadError:"Não foi possível carregar o ranking agora. Toque em Atualizar para tentar de novo.",
  rankPos:"{pos}º no ranking mundial",
@@ -832,8 +960,8 @@ en:{
  heroNote:"Here you follow your farm. Buying animals, evolving and playing happens in the app.",
  stripAria:"Ranking numbers",stripPlayers:"Farmers in the top 50",stripAnimals:"Animals combined in the top 50",
  stripTop:"Animals of the 1st place",stripSpecies:"Species to collect",
- rankKick:"World ranking",rankH2:"The biggest farmers",
- rankP:"Whoever has the most animals leads. The ranking shows only name, level, number of animals and country — no city, state or email. Tap a farmer to see their public profile.",
+ rankKick:"Ranking",rankH2:"The biggest farmers",
+ rankP:"Whoever has the most animals leads. Choose the global ranking or the country ranking. The ranking shows only name, level, number of animals and country — no city, state or email. Tap a farmer to see their public profile.",
  searchPh:"Search for a farmer by name…",refresh:"Refresh",
  profileKick:"My profile",profileH2:"Your farm in numbers",
  eventKick:"Daily event",eventH2:"50x hour, every day",
@@ -912,6 +1040,7 @@ en:{
  rankEmpty:"The public ranking is just getting started: farmers appear here as they sign in to the portal with their game account. You are already in — refresh in a moment to see yourself on the list!",
  rankNoResults:"No farmer with that name in the top 50.",
  rankFoot:"Top {n} farmers by number of animals. We show only name, level, animals and country.",
+ navSupport:"Support",rankScopeAria:"Choose the global or country ranking",rankGlobal:"Global",rankCountry:"Country",chooseCountry:"Choose country",vsHere6:"Talk to support in the chat",faq7Q:"How do I talk to support?",faq7A:"Tap the Support button in the corner of the screen and sign in with your Google account. Write your question in the chat and the team will answer right there — you can come back later to see the reply.",rankCountryEmpty:"There are no farmers from {country} in this ranking yet. As players from that country sign in to the portal with their game account, they will appear here.",rankCountryFoot:"Top {n} farmers from {country} by number of animals. We show only name, level, animals and country.",rankPosCountry:"#{pos} in the {country} ranking",support:"Support",supportTitle:"FarmRise Support",supportClose:"Close the support chat",supportSub:"Talk to the game team",supportAdminSub:"Player conversations — tap to reply",supportLogin:"Sign in with your Google account to talk to support. It is the same account as in the game, so the team already knows which farm is yours.",supportPlaceholder:"Write your message…",supportSend:"Send message",supportEmpty:"Hello, farmer! Write your question here and the FarmRise team will answer in this chat.",supportAdminEmpty:"No conversations yet. When a player writes to support, the conversation will appear here.",supportPickChat:"Choose a conversation to reply.",supportBack:"← All conversations",supportTeam:"FarmRise Team",supportYou:"You",supportHint:"The reply will appear in this chat. The team sees your name and email so they can help — never share your password.",supportAdminHint:"You are replying as the FarmRise Team. The player sees the reply in their chat here on the portal.",supportError:"We could not load the chat right now. Close and reopen support to try again.",supportSendError:"We could not send it right now. Check your connection and try again.",
  rankLogin:"Sign in with your Google account to see the world ranking.",
  rankLoadError:"We could not load the ranking right now. Tap Refresh to try again.",
  rankPos:"#{pos} in the world ranking",
@@ -995,8 +1124,8 @@ it:{
  heroNote:"Qui segui la tua fattoria. Comprare animali, evolvere e giocare si fa nell'app.",
  stripAria:"Numeri della classifica",stripPlayers:"Contadini nella top 50",stripAnimals:"Animali totali nella top 50",
  stripTop:"Animali del 1º posto",stripSpecies:"Specie da collezionare",
- rankKick:"Classifica mondiale",rankH2:"I contadini più grandi",
- rankP:"Chi ha più animali è in testa. Nella classifica compaiono solo nome, livello, numero di animali e Paese — niente città, stato o e-mail. Tocca un contadino per vedere il suo profilo pubblico.",
+ rankKick:"Classifica",rankH2:"I contadini più grandi",
+ rankP:"Chi ha più animali è in testa. Scegli la classifica globale o la classifica del Paese. Nella classifica compaiono solo nome, livello, numero di animali e Paese — niente città, stato o e-mail. Tocca un contadino per vedere il suo profilo pubblico.",
  searchPh:"Cerca un contadino per nome…",refresh:"Aggiorna",
  profileKick:"Il mio profilo",profileH2:"La tua fattoria in numeri",
  eventKick:"Evento quotidiano",eventH2:"Ora del 50x, ogni giorno",
@@ -1075,6 +1204,7 @@ it:{
  rankEmpty:"La classifica pubblica sta appena iniziando: i contadini compaiono qui man mano che accedono al portale con l'account di gioco. Tu sei già dentro — aggiorna tra un attimo per vederti nella lista!",
  rankNoResults:"Nessun contadino con quel nome nella top 50.",
  rankFoot:"I primi {n} contadini per numero di animali. Mostriamo solo nome, livello, animali e Paese.",
+ navSupport:"Assistenza",rankScopeAria:"Scegli la classifica globale o del Paese",rankGlobal:"Globale",rankCountry:"Paese",chooseCountry:"Scegli il Paese",vsHere6:"Parlare con l'assistenza in chat",faq7Q:"Come parlo con l'assistenza?",faq7A:"Tocca il pulsante Assistenza nell'angolo dello schermo e accedi con il tuo account Google. Scrivi la tua domanda in chat e la squadra risponderà proprio lì — puoi tornare più tardi per vedere la risposta.",rankCountryEmpty:"Non ci sono ancora contadini in {country} in questa classifica. Man mano che i giocatori di quel Paese accedono al portale con l'account di gioco, compariranno qui.",rankCountryFoot:"I primi {n} contadini in {country} per numero di animali. Mostriamo solo nome, livello, animali e Paese.",rankPosCountry:"{pos}º nella classifica in {country}",support:"Assistenza",supportTitle:"Assistenza FarmRise",supportClose:"Chiudi la chat di assistenza",supportSub:"Parla con la squadra del gioco",supportAdminSub:"Conversazioni dei giocatori — tocca per rispondere",supportLogin:"Accedi con il tuo account Google per parlare con l'assistenza. È lo stesso account del gioco, così la squadra sa già qual è la tua fattoria.",supportPlaceholder:"Scrivi il tuo messaggio…",supportSend:"Invia il messaggio",supportEmpty:"Ciao, contadino! Scrivi qui la tua domanda e la squadra di FarmRise risponderà in questa chat.",supportAdminEmpty:"Ancora nessuna conversazione. Quando un giocatore scrive all'assistenza, la conversazione comparirà qui.",supportPickChat:"Scegli una conversazione per rispondere.",supportBack:"← Tutte le conversazioni",supportTeam:"Squadra FarmRise",supportYou:"Tu",supportHint:"La risposta comparirà in questa chat. La squadra vede il tuo nome e la tua e-mail per poterti aiutare — non condividere mai la tua password.",supportAdminHint:"Stai rispondendo come Squadra FarmRise. Il giocatore vede la risposta nella sua chat qui sul portale.",supportError:"Non è stato possibile caricare la chat adesso. Chiudi e riapri l'assistenza per riprovare.",supportSendError:"Non è stato possibile inviarlo adesso. Controlla la connessione e riprova.",
  rankLogin:"Accedi con il tuo account Google per vedere la classifica mondiale.",
  rankLoadError:"Non è stato possibile caricare la classifica adesso. Tocca Aggiorna per riprovare.",
  rankPos:"{pos}º nella classifica mondiale",
@@ -1205,8 +1335,76 @@ var ANIMAL_I18N={
 };
 function animalName(a){var x=ANIMAL_I18N[LANG]&&ANIMAL_I18N[LANG][a.id];return x?x[0]:a.name}
 function animalDesc(a){var x=ANIMAL_I18N[LANG]&&ANIMAL_I18N[LANG][a.id];return x?x[1]:a.desc}
+/* O país é salvo no idioma de cada aparelho (Brasil/Brazil/Brasile,
+   Estados Unidos/United States/Stati Uniti...). Para o ranking por país
+   reconhecer todo mundo, cada país conhecido tem suas variantes em
+   português, inglês e italiano ligadas ao mesmo código. */
+var COUNTRIES=[
+ {code:"BR",names:["Brasil","Brazil","Brasile"]},
+ {code:"US",names:["Estados Unidos","United States","United States of America","Stati Uniti","Stati Uniti d'America","USA","EUA"]},
+ {code:"GB",names:["Reino Unido","United Kingdom","Regno Unito","Great Britain","Grã-Bretanha","Inglaterra","England","Inghilterra","UK"]},
+ {code:"IT",names:["Itália","Italy","Italia"]},
+ {code:"DE",names:["Alemanha","Germany","Germania","Deutschland"]},
+ {code:"AU",names:["Austrália","Australia"]},
+ {code:"IN",names:["Índia","India"]},
+ {code:"CA",names:["Canadá","Canada"]},
+ {code:"PT",names:["Portugal","Portogallo"]},
+ {code:"ES",names:["Espanha","Spain","Spagna","España"]},
+ {code:"FR",names:["França","France","Francia"]},
+ {code:"AR",names:["Argentina"]},
+ {code:"MX",names:["México","Mexico","Messico"]},
+ {code:"CL",names:["Chile","Cile"]},
+ {code:"CO",names:["Colômbia","Colombia"]},
+ {code:"PE",names:["Peru","Perú","Perù"]},
+ {code:"UY",names:["Uruguai","Uruguay"]},
+ {code:"PY",names:["Paraguai","Paraguay"]},
+ {code:"NL",names:["Holanda","Netherlands","Paesi Bassi","Olanda","Países Baixos"]},
+ {code:"BE",names:["Bélgica","Belgium","Belgio"]},
+ {code:"CH",names:["Suíça","Switzerland","Svizzera"]},
+ {code:"AT",names:["Áustria","Austria"]},
+ {code:"PL",names:["Polônia","Poland","Polonia"]},
+ {code:"IE",names:["Irlanda","Ireland"]},
+ {code:"NZ",names:["Nova Zelândia","New Zealand","Nuova Zelanda"]},
+ {code:"JP",names:["Japão","Japan","Giappone"]},
+ {code:"KR",names:["Coreia do Sul","South Korea","Corea del Sud"]},
+ {code:"ZA",names:["África do Sul","South Africa","Sudafrica"]},
+ {code:"AO",names:["Angola"]},
+ {code:"MZ",names:["Moçambique","Mozambique","Mozambico"]}
+];
+function normCountry(s){
+  return String(s||"").trim().toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+}
+var COUNTRY_BY_NORM={};
+COUNTRIES.forEach(function(c){
+  COUNTRY_BY_NORM[normCountry(c.code)]=c.code;
+  c.names.forEach(function(n){COUNTRY_BY_NORM[normCountry(n)]=c.code});
+});
+function countryCodeOf(raw){
+  if(!raw)return "";
+  return COUNTRY_BY_NORM[normCountry(raw)]||"";
+}
+function countryVariants(code){
+  var out=[code];
+  COUNTRIES.forEach(function(c){
+    if(c.code===code)c.names.forEach(function(n){out.push(n)});
+  });
+  return out.slice(0,10);
+}
+function countryLabel(code){
+  try{
+    var dn=new Intl.DisplayNames([locale()],{type:"region"});
+    var label=dn.of(code);
+    if(label&&label!==code)return label;
+  }catch(e){}
+  var found=code;
+  COUNTRIES.forEach(function(c){if(c.code===code)found=c.names[0]});
+  return found;
+}
 function countryName(c){
-  if(!c||c==="Brasil"||c==="Brazil"||c==="Brasile")return t("brazil");
+  var code=countryCodeOf(c);
+  if(code)return countryLabel(code);
+  if(!c)return t("brazil");
   return c;
 }
 var lastPublicUid=null,rankStateKind="login";
@@ -1241,6 +1439,7 @@ function setLang(lang){
   LANG=lang;
   applyStaticLang();
   renderFilters();renderCatalog();tickCountdown();
+  populateCountrySelect();renderSupport();
   updateStripPlayers();
   if(rankLoaded||rankDocs.length)renderRanking();
   else if(rankStateKind==="error"){
@@ -1479,6 +1678,9 @@ var firebaseConfig={apiKey:"AIzaSyDal3FyFHO8NiqPCvktmmr9X0-BCjOQjB0",
   storageBucket:"fazenda-novaterra.firebasestorage.app",messagingSenderId:"901513396668",
   appId:"1:901513396668:web:f4ad6751d483ac02ff6bb9"};
 var auth=null,db=null,currentUser=null,rankDocs=[],rankLoaded=false,myRankPos=null,ownRankDoc=null;
+var rankScope="global",myCountryPos=null,rankLoadSeq=0;
+var selectedCountry=(function(){var region=((navigator.language||"").split("-")[1]||"").toUpperCase();return countryCodeOf(region)||"BR"})();
+var countryChosenByUser=false,myDisplayName="",myPicture="";
 var authResolved=false,authWasLoggedIn=false,currentPage="inicio";
 
 function setLoginBusy(busy){
@@ -1588,7 +1790,7 @@ function renderRanking(){
     pod.classList.add("hidden");box.innerHTML="";
     updateStripPlayers();$("stripAnimals").textContent="—";
     $("stripTop").textContent="—";$("rankFoot").textContent="";
-    rankStateKind="empty";$("rankState").textContent=t("rankEmpty");
+    rankStateKind="empty";$("rankState").textContent=rankScope==="country"?t("rankCountryEmpty",{country:countryLabel(selectedCountry)}):t("rankEmpty");
     $("rankState").classList.remove("hidden");return;
   }
   $("rankState").classList.add("hidden");
@@ -1617,10 +1819,39 @@ function renderRanking(){
   updateStripPlayers();
   $("stripAnimals").textContent=fmt(totalAnimals);
   $("stripTop").textContent=fmt(rankDocs[0].animals);
-  $("rankFoot").textContent=t("rankFoot",{n:rankDocs.length});
+  $("rankFoot").textContent=rankScope==="country"?t("rankCountryFoot",{n:rankDocs.length,country:countryLabel(selectedCountry)}):t("rankFoot",{n:rankDocs.length});
 }
 $("rankSearch").addEventListener("input",renderRanking);
 
+function populateCountrySelect(){
+  var sel=$("countrySelect");if(!sel)return;
+  var sorted=COUNTRIES.slice().sort(function(a,b){
+    return countryLabel(a.code).localeCompare(countryLabel(b.code),locale());
+  });
+  sel.innerHTML=sorted.map(function(c){
+    return '<option value="'+c.code+'"'+(c.code===selectedCountry?" selected":"")+">"+
+      esc(countryLabel(c.code))+"</option>";
+  }).join("");
+  sel.value=selectedCountry;
+}
+function setRankScope(scope){
+  if(scope===rankScope)return;
+  rankScope=scope;
+  $("scopeGlobal").classList.toggle("on",scope==="global");
+  $("scopeCountry").classList.toggle("on",scope==="country");
+  $("scopeGlobal").setAttribute("aria-pressed",scope==="global"?"true":"false");
+  $("scopeCountry").setAttribute("aria-pressed",scope==="country"?"true":"false");
+  $("countryPickWrap").classList.toggle("hidden",scope!=="country");
+  loadRanking();
+}
+$("scopeGlobal").onclick=function(){setRankScope("global")};
+$("scopeCountry").onclick=function(){setRankScope("country")};
+$("countrySelect").onchange=function(){
+  selectedCountry=this.value;countryChosenByUser=true;
+  if(rankScope==="country")loadRanking();
+};
+populateCountrySelect();
+$("rankSearch").addEventListener("input",renderRanking);
 function sanitizeRank(d,uid){
   /* Só os campos públicos entram na memória da página: cidade, estado,
      e-mail e qualquer outro campo do documento são descartados aqui. */
@@ -1629,21 +1860,31 @@ function sanitizeRank(d,uid){
     xp:Math.max(0,Math.floor(+d.xp||0)),monthEarnings:+d.monthEarnings||0,lifetimeEarnings:+d.lifetimeEarnings||0,
     animalsBySpecies:(d.animalsBySpecies&&typeof d.animalsBySpecies==="object")?d.animalsBySpecies:{}};
 }
-function applyRankSnap(snap){
-  rankDocs=[];myRankPos=null;
-  snap.forEach(function(doc){rankDocs.push(sanitizeRank(doc.data()||{},doc.id))});
-  if(currentUser&&ownRankDoc&&!rankDocs.some(function(d){return d._uid===currentUser.uid}))
-    rankDocs.push(ownRankDoc);
-  rankDocs.sort(function(a,b){
-    return (b.animals-a.animals)||(b.level-a.level)||(b.monthEarnings-a.monthEarnings);
-  });
-  rankDocs.forEach(function(d,i){
-    if(currentUser&&d._uid===currentUser.uid)myRankPos=i+1;
-  });
-  rankLoaded=true;renderRanking();
+function sortRankDocs(docs){return docs.sort(function(a,b){return (b.animals-a.animals)||(b.level-a.level)||(b.monthEarnings-a.monthEarnings)})}
+function applyRankSnap(snap,scope){
+  scope=scope||rankScope;
+  var docs=[];snap.forEach(function(doc){docs.push(sanitizeRank(doc.data()||{},doc.id))});
+  if(currentUser&&ownRankDoc&&!docs.some(function(d){return d._uid===currentUser.uid})){
+    if(scope!=="country"||countryCodeOf(ownRankDoc.country)===selectedCountry)docs.push(ownRankDoc);
+  }
+  sortRankDocs(docs);
+  if(scope==="country"){myCountryPos=null;docs.forEach(function(d,i){if(currentUser&&d._uid===currentUser.uid)myCountryPos=i+1})}
+  else{myRankPos=null;docs.forEach(function(d,i){if(currentUser&&d._uid===currentUser.uid)myRankPos=i+1})}
+  rankDocs=docs.slice(0,50);rankLoaded=true;renderRanking();
+}
+function refreshGlobalStats(){
+  if(!db)return Promise.resolve();
+  return db.collection("ranking_publico").orderBy("animals","desc").limit(50).get().then(function(snap){
+    var docs=[];snap.forEach(function(doc){docs.push(sanitizeRank(doc.data()||{},doc.id))});
+    if(currentUser&&ownRankDoc&&!docs.some(function(d){return d._uid===currentUser.uid}))docs.push(ownRankDoc);
+    sortRankDocs(docs);myRankPos=null;
+    docs.forEach(function(d,i){if(currentUser&&d._uid===currentUser.uid)myRankPos=i+1});
+    if(docs.length){updateStripPlayers();$("stripAnimals").textContent=fmt(docs.reduce(function(x,d){return x+(+d.animals||0)},0));$("stripTop").textContent=fmt(docs[0].animals)}
+    var el=$("statRankPos");if(el)el.textContent=myRankPos?("#"+myRankPos):"—";
+  }).catch(function(){});
 }
 function rankLoginNotice(){
-  rankDocs=[];rankLoaded=false;myRankPos=null;
+  rankDocs=[];rankLoaded=false;myRankPos=null;myCountryPos=null;
   updateStripPlayers();$("stripAnimals").textContent="—";$("stripTop").textContent="—";
   $("podium").classList.add("hidden");$("rankList").innerHTML="";$("rankFoot").textContent="";
   var st=$("rankState");st.classList.remove("hidden");
@@ -1665,21 +1906,23 @@ function resetLoggedOutUI(prevUid){
 function loadRanking(){
   if(!db)return Promise.resolve();
   loadPortalStats();
+  var scope=rankScope,seq=++rankLoadSeq;
   $("rankRefresh").disabled=true;
-  /* O portal lê SOMENTE a coleção pública do ranking, que guarda apenas
-     nome, foto, nível, animais e país. Os documentos completos do jogo
-     (com cidade/estado) nunca são baixados para o navegador de ninguém. */
-  return db.collection("ranking_publico").orderBy("animals","desc").limit(50).get()
-    .then(applyRankSnap)
-    .catch(function(){return db.collection("ranking_publico").limit(50).get().then(applyRankSnap)})
+  var query=scope==="country"
+    ?db.collection("ranking_publico").where("country","in",countryVariants(selectedCountry)).get()
+    :db.collection("ranking_publico").orderBy("animals","desc").limit(50).get();
+  var main=query.then(function(snap){if(seq===rankLoadSeq)applyRankSnap(snap,scope)})
     .catch(function(){
-      rankLoaded=false;
-      updateStripPlayers();$("stripAnimals").textContent="—";$("stripTop").textContent="—";
+      if(scope!=="country"&&seq===rankLoadSeq)return db.collection("ranking_publico").limit(50).get().then(function(snap){if(seq===rankLoadSeq)applyRankSnap(snap,scope)});
+      throw new Error("rank");
+    }).catch(function(){
+      if(seq!==rankLoadSeq)return;
+      rankLoaded=false;updateStripPlayers();$("stripAnimals").textContent="—";$("stripTop").textContent="—";
       $("podium").classList.add("hidden");$("rankList").innerHTML="";$("rankFoot").textContent="";
-      var st=$("rankState");st.classList.remove("hidden");
-      rankStateKind="error";st.textContent=t("rankLoadError");
-    })
-    .then(function(){$("rankRefresh").disabled=false});
+      var st=$("rankState");st.classList.remove("hidden");rankStateKind="error";st.textContent=t("rankLoadError");
+    });
+  var done=scope==="country"?Promise.all([main,refreshGlobalStats()]):main;
+  return done.then(function(){if(seq===rankLoadSeq)$("rankRefresh").disabled=false});
 }
 var publicPublished=false,lastRank=null,hasSave=false,photoBusy=false;
 function publishOwnPublic(user,rank){
@@ -1757,7 +2000,7 @@ function openPublic(uid){
   $("pubBody").innerHTML=
     '<div class="profile-top">'+avatarHTML(d.picture,d.name)+
       "<div><h3 id='pubName'>"+esc(d.name||t("farmer"))+"</h3>"+
-      '<div class="lvl">'+esc(t("rankPos",{pos:pos}))+" · "+t("level")+" "+lv+" · "+esc(title)+
+      '<div class="lvl">'+esc(rankScope==="country"?t("rankPosCountry",{pos:pos,country:countryLabel(selectedCountry)}):t("rankPos",{pos:pos}))+" · "+t("level")+" "+lv+" · "+esc(title)+
       " · "+esc(countryName(d.country))+"</div></div></div>"+
     '<div class="stats">'+
       '<div class="stat"><b>'+fmt(d.animals)+"</b><span>"+t("statAnimals")+"</span></div>"+
@@ -1790,7 +2033,7 @@ function updateMyPos(){
 }
 /* ===== meu perfil ===== */
 function profileLoggedOut(){
-  ownRankDoc=null;myRankPos=null;publicPublished=false;backfillDone=false;
+  ownRankDoc=null;myRankPos=null;myCountryPos=null;myDisplayName="";myPicture="";publicPublished=false;backfillDone=false;
   var box=$("profileBox");box.innerHTML="";box.classList.add("hidden");
   var st=$("profileState");st.classList.remove("hidden");
   st.innerHTML=esc(t("profileLoggedOut"))+"<br>"+
@@ -1942,6 +2185,9 @@ function loadProfile(user){
     var published=publishOwnPublic(user,rank);
     var name=(save&&save.name)||rank.name||user.displayName||t("farmer");
     var picture=(save&&save.account&&save.account.picture)||rank.picture||user.photoURL||"";
+    myDisplayName=name;myPicture=picture;
+    var myCountry=countryCodeOf(rank.country||(save&&save.account&&save.account.country)||(save&&save.location&&save.location.country)||(save&&save.country)||"");
+    if(myCountry&&!countryChosenByUser&&myCountry!==selectedCountry){selectedCountry=myCountry;populateCountrySelect()}
 
     var photoHTML=photoEditHTML(picture);
     if(!save||!Array.isArray(save.animals)){
@@ -2022,6 +2268,274 @@ function loadProfile(user){
   });
 }
 
+/* ===== chat de suporte =====
+   Cada jogador tem uma conversa em suporte_portal/{uid} com as mensagens
+   em suporte_portal/{uid}/mensagens. Quem responde é somente a conta
+   wyld.sousa13@gmail.com: logada com ela, o portal mostra a caixa de
+   entrada com todas as conversas; qualquer outro jogador vê só a
+   própria conversa. As regras do Firestore precisam permitir: jogador
+   lê/escreve apenas a própria conversa (mensagens com from:"user") e a
+   conta de suporte lê todas e responde com from:"support". */
+var SUPPORT_EMAIL="wyld.sousa13@gmail.com";
+var supportOpen=false,supportAdmin=false,supportChats=[],supportSelectedUid=null;
+var supportMsgsDocs=[],supportInboxError=false,supportMsgsError=false;
+var supportMyUnread=false,supportSending=false;
+var supportInboxUnsub=null,supportDocUnsub=null,supportMsgsUnsub=null;
+
+function isSupportAdmin(user){
+  return !!(user&&user.email&&user.email.toLowerCase()===SUPPORT_EMAIL);
+}
+function supportTargetUid(){
+  if(!currentUser)return null;
+  return supportAdmin?supportSelectedUid:currentUser.uid;
+}
+function supportTime(ts){
+  if(!ts||!ts.toDate)return "";
+  var d=ts.toDate(),now=new Date();
+  var time=d.toLocaleTimeString(locale(),{hour:"2-digit",minute:"2-digit"});
+  if(d.toDateString()===now.toDateString())return time;
+  return d.toLocaleDateString(locale(),{day:"2-digit",month:"2-digit"})+" "+time;
+}
+function setSupportBadge(n){
+  var b=$("supportBadge");
+  b.textContent=n>99?"99+":String(n);
+  b.classList.toggle("hidden",!n);
+}
+function renderSupport(){
+  var gate=$("supportGate"),inbox=$("supportInbox"),chat=$("supportChatView");
+  $("supportSub").textContent=supportAdmin?t("supportAdminSub"):t("supportSub");
+  if(!currentUser){
+    gate.classList.remove("hidden");inbox.classList.add("hidden");chat.classList.add("hidden");
+    gate.innerHTML=esc(t("supportLogin"))+"<br>"+
+      '<button class="btn btn-gold btn-sm" data-login-dyn>'+esc(t("loginGoogle"))+"</button>";
+    gate.querySelector("[data-login-dyn]").onclick=doLogin;
+    return;
+  }
+  gate.classList.add("hidden");
+  if(supportAdmin&&!supportSelectedUid){
+    inbox.classList.remove("hidden");chat.classList.add("hidden");
+    renderSupportInbox();
+    return;
+  }
+  inbox.classList.add("hidden");chat.classList.remove("hidden");
+  $("supportBack").classList.toggle("hidden",!supportAdmin);
+  var who=$("supportWho");
+  if(supportAdmin){
+    var c=null;
+    supportChats.forEach(function(x){if(x._uid===supportSelectedUid)c=x});
+    who.classList.remove("hidden");
+    who.innerHTML=esc((c&&c.name)||t("farmer"))+
+      ((c&&c.email)?"<small>"+esc(c.email)+"</small>":"");
+  }else who.classList.add("hidden");
+  $("supportHint").textContent=supportAdmin?t("supportAdminHint"):t("supportHint");
+  renderSupportMsgs();
+}
+function renderSupportInbox(){
+  var box=$("supportInbox");
+  if(supportInboxError){
+    box.innerHTML='<p class="support-empty">'+esc(t("supportError"))+"</p>";return;
+  }
+  if(!supportChats.length){
+    box.innerHTML='<p class="support-empty">'+esc(t("supportAdminEmpty"))+"</p>";return;
+  }
+  box.innerHTML=supportChats.map(function(c){
+    return '<button type="button" class="support-chat-row" data-chat="'+esc(c._uid)+'">'+
+      avatarHTML(c.picture,c.name)+
+      '<span class="who"><span class="nm">'+esc(c.name||t("farmer"))+"</span>"+
+      "<small>"+esc(c.lastMessage||"")+"</small></span>"+
+      (c.unreadForSupport?'<span class="unread-dot" aria-hidden="true"></span>':"")+
+      "<time>"+esc(supportTime(c.lastAt))+"</time></button>";
+  }).join("");
+  Array.prototype.forEach.call(box.querySelectorAll("[data-chat]"),function(el){
+    el.onclick=function(){openSupportChat(el.getAttribute("data-chat"))};
+  });
+}
+function renderSupportMsgs(){
+  var box=$("supportMsgs");
+  if(supportMsgsError){
+    box.innerHTML='<p class="support-empty">'+esc(t("supportError"))+"</p>";return;
+  }
+  if(!supportMsgsDocs.length){
+    box.innerHTML='<p class="support-empty">'+
+      esc(supportAdmin?t("supportPickChat"):t("supportEmpty"))+"</p>";return;
+  }
+  box.innerHTML=supportMsgsDocs.map(function(m){
+    var mine=supportAdmin?(m.from==="support"):(m.from!=="support");
+    var fromLabel=m.from==="support"?t("supportTeam"):(mine?t("supportYou"):(m.senderName||t("farmer")));
+    return '<div class="msg '+(mine?"mine":"theirs")+'">'+
+      '<span class="msg-from">'+esc(fromLabel)+"</span>"+esc(m.text||"")+
+      "<time>"+esc(supportTime(m.createdAt))+"</time></div>";
+  }).join("");
+  box.scrollTop=box.scrollHeight;
+}
+function markSupportRead(){
+  if(!db||!currentUser||!supportOpen)return;
+  if(supportAdmin){
+    var c=null;
+    supportChats.forEach(function(x){if(x._uid===supportSelectedUid)c=x});
+    if(c&&c.unreadForSupport){
+      c.unreadForSupport=false;
+      db.collection("suporte_portal").doc(c._uid)
+        .update({unreadForSupport:false}).catch(function(){});
+    }
+  }else if(supportMyUnread){
+    supportMyUnread=false;setSupportBadge(0);
+    db.collection("suporte_portal").doc(currentUser.uid)
+      .update({unreadForUser:false}).catch(function(){});
+  }
+}
+function stopSupportMsgs(){
+  if(supportMsgsUnsub){supportMsgsUnsub();supportMsgsUnsub=null}
+}
+function startSupportMsgs(){
+  stopSupportMsgs();
+  var uid=supportTargetUid();
+  supportMsgsDocs=[];supportMsgsError=false;
+  if(!db||!uid){renderSupport();return}
+  supportMsgsUnsub=db.collection("suporte_portal").doc(uid)
+    .collection("mensagens").orderBy("createdAt","desc").limit(100)
+    .onSnapshot(function(snap){
+      var docs=[];
+      snap.forEach(function(doc){
+        var d=doc.data()||{};
+        docs.push({text:d.text||"",from:d.from||"user",
+          senderName:d.senderName||"",createdAt:d.createdAt||null});
+      });
+      supportMsgsDocs=docs.reverse();supportMsgsError=false;
+      renderSupport();markSupportRead();
+    },function(){
+      supportMsgsError=true;renderSupport();
+    });
+}
+function openSupportChat(uid){
+  supportSelectedUid=uid;
+  renderSupport();
+  startSupportMsgs();
+  markSupportRead();
+}
+function initSupport(user){
+  if(supportInboxUnsub){supportInboxUnsub();supportInboxUnsub=null}
+  if(supportDocUnsub){supportDocUnsub();supportDocUnsub=null}
+  stopSupportMsgs();
+  supportAdmin=isSupportAdmin(user);
+  supportChats=[];supportSelectedUid=null;supportMsgsDocs=[];
+  supportInboxError=false;supportMsgsError=false;supportMyUnread=false;
+  setSupportBadge(0);
+  if(!user||!db){renderSupport();return}
+  if(supportAdmin){
+    supportInboxUnsub=db.collection("suporte_portal")
+      .orderBy("lastAt","desc").limit(100)
+      .onSnapshot(function(snap){
+        var chats=[],unread=0;
+        snap.forEach(function(doc){
+          var d=doc.data()||{};
+          if(!d.lastMessage&&!d.lastAt)return;
+          chats.push({_uid:doc.id,name:d.name||"",email:d.email||"",
+            picture:d.picture||"",lastMessage:d.lastMessage||"",
+            lastAt:d.lastAt||null,unreadForSupport:!!d.unreadForSupport});
+          if(d.unreadForSupport)unread++;
+        });
+        supportChats=chats;supportInboxError=false;
+        setSupportBadge(supportOpen&&supportSelectedUid?Math.max(0,unread-1):unread);
+        renderSupport();
+      },function(){
+        supportInboxError=true;renderSupport();
+      });
+  }else{
+    supportDocUnsub=db.collection("suporte_portal").doc(user.uid)
+      .onSnapshot(function(doc){
+        var d=doc.exists?(doc.data()||{}):{};
+        supportMyUnread=!!d.unreadForUser;
+        setSupportBadge(supportMyUnread&&!supportOpen?1:0);
+        if(supportOpen)markSupportRead();
+      },function(){});
+  }
+  renderSupport();
+  if(supportOpen&&!supportAdmin)startSupportMsgs();
+}
+function openSupport(){
+  supportOpen=true;
+  $("supportPanel").classList.remove("hidden");
+  $("supportFab").setAttribute("aria-expanded","true");
+  renderSupport();
+  if(currentUser&&(!supportAdmin||supportSelectedUid)){
+    startSupportMsgs();markSupportRead();
+  }
+  var input=$("supportInput");
+  if(currentUser&&(!supportAdmin||supportSelectedUid))input.focus();
+}
+function closeSupport(){
+  supportOpen=false;
+  $("supportPanel").classList.add("hidden");
+  $("supportFab").setAttribute("aria-expanded","false");
+  stopSupportMsgs();
+  if(supportAdmin){
+    setSupportBadge(supportChats.filter(function(c){return c.unreadForSupport}).length);
+  }else setSupportBadge(supportMyUnread?1:0);
+}
+$("supportFab").onclick=function(){supportOpen?closeSupport():openSupport()};
+$("supportClose").onclick=closeSupport;
+$("navSupport").onclick=function(e){
+  e.preventDefault();openSupport();
+};
+$("supportBack").onclick=function(){
+  supportSelectedUid=null;stopSupportMsgs();supportMsgsDocs=[];
+  renderSupport();
+};
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&supportOpen)closeSupport();
+});
+$("supportInput").addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&!e.shiftKey){
+    e.preventDefault();
+    $("supportForm").dispatchEvent(new Event("submit",{cancelable:true}));
+  }
+});
+$("supportInput").addEventListener("input",function(){
+  this.style.height="auto";
+  this.style.height=Math.min(110,this.scrollHeight)+"px";
+});
+$("supportForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var input=$("supportInput"),text=input.value.trim();
+  if(!text||supportSending||!currentUser||!db)return;
+  var uid=supportTargetUid();
+  if(!uid)return;
+  supportSending=true;$("supportSend").disabled=true;
+  var chatRef=db.collection("suporte_portal").doc(uid);
+  var msgRef=chatRef.collection("mensagens").doc();
+  var batch=db.batch();
+  batch.set(msgRef,{
+    text:text.slice(0,1000),
+    from:supportAdmin?"support":"user",
+    senderUid:currentUser.uid,
+    senderName:supportAdmin?t("supportTeam"):(myDisplayName||currentUser.displayName||t("farmer")),
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  var chatData={
+    uid:uid,status:"open",
+    lastMessage:text.slice(0,120),
+    lastFrom:supportAdmin?"support":"user",
+    lastAt:firebase.firestore.FieldValue.serverTimestamp(),
+    unreadForSupport:!supportAdmin,
+    unreadForUser:supportAdmin
+  };
+  if(!supportAdmin){
+    chatData.name=myDisplayName||currentUser.displayName||t("farmer");
+    chatData.email=currentUser.email||"";
+    chatData.picture=myPicture||currentUser.photoURL||"";
+  }
+  batch.set(chatRef,chatData,{merge:true});
+  batch.commit().then(function(){
+    input.value="";input.style.height="auto";
+  }).catch(function(){
+    toast(t("supportSendError"));
+  }).then(function(){
+    supportSending=false;$("supportSend").disabled=false;
+  });
+});
+renderSupport();
+
 routeFromHash();
 /* ===== início ===== */
 try{
@@ -2030,7 +2544,7 @@ try{
     auth=firebase.auth();db=firebase.firestore();
     auth.onAuthStateChanged(function(user){
       var wasLoggedIn=authWasLoggedIn,prevUid=currentUser?currentUser.uid:null;
-      authResolved=true;currentUser=user||null;
+      authResolved=true;currentUser=user||null;if(!user){myDisplayName="";myPicture=""}initSupport(currentUser);
       document.body.classList.toggle("logged-in",!!user);
       $("navLogin").classList.toggle("hidden",!!user);
       $("navLogout").classList.toggle("hidden",!user);
