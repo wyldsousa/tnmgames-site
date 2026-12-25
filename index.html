@@ -1852,18 +1852,73 @@ $("countrySelect").onchange=function(){
 };
 populateCountrySelect();
 $("rankSearch").addEventListener("input",renderRanking);
-function sanitizeRank(d,uid){
+/* Ordenação do ranking (mesma regra do jogo): primeiro o total de
+   animais, do maior para o menor; no empate, quem criou a conta
+   primeiro fica na frente. A data de criação usada é, nesta ordem:
+   (1) o campo accountCreatedAt do documento do ranking; (2) se
+   faltar, a data de criação do próprio documento no Firestore
+   (createTime do snapshot). Sem nenhuma data real recuperável, o
+   documento sem data fica na frente no empate, nunca atrás —
+   nenhuma data é inventada e updatedAt não serve (é a última
+   gravação, não a criação). Entre os sem data valem nível,
+   rendimento do mês e uid, para a ordem ser estável. */
+function rankTsMs(v){
+  if(v==null)return 0;
+  try{
+    var t=0;
+    if(typeof v==="number")t=v;
+    else if(v instanceof Date)t=v.getTime();
+    else if(typeof v.toMillis==="function")t=+v.toMillis()||0;
+    else if(v.timestamp)return rankTsMs(v.timestamp);
+    else{
+      var sec=(v.seconds!=null)?+v.seconds:((v._seconds!=null)?+v._seconds:NaN);
+      if(isFinite(sec)&&sec>0){
+        var ns=(v.nanoseconds!=null)?+v.nanoseconds:((v._nanoseconds!=null)?+v._nanoseconds:0);
+        t=sec*1000+Math.floor((isFinite(ns)?ns:0)/1000000);
+      }
+    }
+    t=Math.floor(t);
+    return (t>0&&t<=Date.now()+86400000)?t:0;
+  }catch(e){return 0}
+}
+function rankDocCreateMs(doc){
+  /* createTime do documento no Firestore: público em alguns SDKs e,
+     no compat 10.12.2, guardado no documento interno do snapshot. */
+  if(!doc)return 0;
+  var paths=[doc.createTime,
+    doc._delegate&&doc._delegate.createTime,
+    doc._delegate&&doc._delegate._document&&doc._delegate._document.createTime,
+    doc._document&&doc._document.createTime,
+    doc._delegate&&doc._delegate._doc&&doc._delegate._doc.createTime,
+    doc._doc&&doc._doc.createTime];
+  for(var i=0;i<paths.length;i++){var t=rankTsMs(paths[i]);if(t)return t}
+  return 0;
+}
+function sortRankDocs(docs){
+  return docs.sort(function(a,b){
+    var d=(+b.animals||0)-(+a.animals||0);if(d)return d;
+    var ca=+a._createdMs||0,cb=+b._createdMs||0;
+    if(ca&&cb){if(ca!==cb)return ca-cb}
+    else if(ca)return 1; /* sem data real: na frente no empate, nunca atrás */
+    else if(cb)return -1;
+    d=(+b.level||0)-(+a.level||0);if(d)return d;
+    d=(+b.monthEarnings||0)-(+a.monthEarnings||0);if(d)return d;
+    var ua=String(a._uid||""),ub=String(b._uid||"");
+    return ua<ub?-1:(ua>ub?1:0);
+  });
+}
+function sanitizeRank(d,uid,snapDoc){
   /* Só os campos públicos entram na memória da página: cidade, estado,
      e-mail e qualquer outro campo do documento são descartados aqui. */
   return {_uid:uid,name:d.name||"",picture:(typeof d.picture==="string"&&d.picture.length<=40000)?d.picture:"",
     level:Math.max(1,Math.floor(+d.level||1)),animals:Math.max(0,Math.floor(+d.animals||0)),country:d.country||"",
     xp:Math.max(0,Math.floor(+d.xp||0)),monthEarnings:+d.monthEarnings||0,lifetimeEarnings:+d.lifetimeEarnings||0,
-    animalsBySpecies:(d.animalsBySpecies&&typeof d.animalsBySpecies==="object")?d.animalsBySpecies:{}};
+    animalsBySpecies:(d.animalsBySpecies&&typeof d.animalsBySpecies==="object")?d.animalsBySpecies:{},
+    _createdMs:rankTsMs(d.accountCreatedAt)||rankDocCreateMs(snapDoc)};
 }
-function sortRankDocs(docs){return docs.sort(function(a,b){return (b.animals-a.animals)||(b.level-a.level)||(b.monthEarnings-a.monthEarnings)})}
 function applyRankSnap(snap,scope){
   scope=scope||rankScope;
-  var docs=[];snap.forEach(function(doc){docs.push(sanitizeRank(doc.data()||{},doc.id))});
+  var docs=[];snap.forEach(function(doc){docs.push(sanitizeRank(doc.data()||{},doc.id,doc))});
   if(currentUser&&ownRankDoc&&!docs.some(function(d){return d._uid===currentUser.uid})){
     if(scope!=="country"||countryCodeOf(ownRankDoc.country)===selectedCountry)docs.push(ownRankDoc);
   }
@@ -1875,7 +1930,7 @@ function applyRankSnap(snap,scope){
 function refreshGlobalStats(){
   if(!db)return Promise.resolve();
   return db.collection("ranking_publico").orderBy("animals","desc").limit(50).get().then(function(snap){
-    var docs=[];snap.forEach(function(doc){docs.push(sanitizeRank(doc.data()||{},doc.id))});
+    var docs=[];snap.forEach(function(doc){docs.push(sanitizeRank(doc.data()||{},doc.id,doc))});
     if(currentUser&&ownRankDoc&&!docs.some(function(d){return d._uid===currentUser.uid}))docs.push(ownRankDoc);
     sortRankDocs(docs);myRankPos=null;
     docs.forEach(function(d,i){if(currentUser&&d._uid===currentUser.uid)myRankPos=i+1});
@@ -1925,13 +1980,19 @@ function loadRanking(){
   return done.then(function(){if(seq===rankLoadSeq)$("rankRefresh").disabled=false});
 }
 var publicPublished=false,lastRank=null,hasSave=false,photoBusy=false;
-function publishOwnPublic(user,rank){
+function publishOwnPublic(user,rank,docCreatedMs){
   /* Publica o próprio perfil público (só campos de exibição) para o
      ranking do site não depender do documento completo do jogo. */
-  if(publicPublished||!rank||rank.animals==null||!currentUser||currentUser.uid!==user.uid)return Promise.resolve();
+  if(publicPublished||!rank||rank.animals==null||!currentUser||currentUser.uid!==user.uid){
+    if(docCreatedMs&&ownRankDoc&&ownRankDoc._uid===user.uid&&!ownRankDoc._createdMs)
+      ownRankDoc._createdMs=+docCreatedMs;
+    return Promise.resolve();
+  }
   publicPublished=true;
+  var prevCreatedMs=ownRankDoc?(+ownRankDoc._createdMs||0):0;
   ownRankDoc=sanitizeRank(rank,user.uid);
-  var pub=sanitizeRank(rank,user.uid);delete pub._uid;
+  if(!ownRankDoc._createdMs)ownRankDoc._createdMs=+docCreatedMs||prevCreatedMs;
+  var pub=sanitizeRank(rank,user.uid);delete pub._uid;delete pub._createdMs;
   if(pub.picture&&pub.picture.length>40000)pub.picture="";
   pub.updatedAt=firebase.firestore.FieldValue.serverTimestamp();
   return db.collection("ranking_publico").doc(user.uid).set(pub,{merge:true})
@@ -1956,7 +2017,7 @@ function backfillPublicRanking(user){
       snap.forEach(function(doc){
         var d=doc.data()||{};
         if(d.banned)return;
-        var pub=sanitizeRank(d,doc.id);delete pub._uid;
+        var pub=sanitizeRank(d,doc.id,doc);delete pub._uid;delete pub._createdMs;
         if(pub.picture&&pub.picture.length>40000)pub.picture="";
         pub.updatedAt=firebase.firestore.FieldValue.serverTimestamp();
         batch.set(db.collection("ranking_publico").doc(doc.id),pub,{merge:true});n++;
@@ -2182,7 +2243,7 @@ function loadProfile(user){
     var rank=res[1].exists?(res[1].data()||{}):{};
     var save=playerDoc?(playerDoc.data&&typeof playerDoc.data==="object"?playerDoc.data:playerDoc):null;
     lastRank=rank;hasSave=!!(save&&Array.isArray(save.animals));
-    var published=publishOwnPublic(user,rank);
+    var published=publishOwnPublic(user,rank,rankDocCreateMs(res[1]));
     var name=(save&&save.name)||rank.name||user.displayName||t("farmer");
     var picture=(save&&save.account&&save.account.picture)||rank.picture||user.photoURL||"";
     myDisplayName=name;myPicture=picture;
